@@ -1,0 +1,516 @@
+/* Point to Talk — app logic. No network, no accounts; only local storage for preferences. */
+"use strict";
+(function () {
+  const $ = id => document.getElementById(id);
+  const LI = {};
+  LANGS.forEach((l, i) => { LI[l.code] = i; });
+  const STORE = "point-to-talk.v1";
+  const INTL_TAG = { zh: "zh-CN", pt: "pt-BR" };
+  const NATIVE_DIGITS = { ar: "arab", hi: "deva", bn: "beng", ur: "arabext" };
+
+  /* ---------- state ---------- */
+  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent" };
+  let msg = [];                 // the message being built
+  let cur = null;               // item open in the detail sheet
+  let shown = [];               // items in the full-screen view
+  let numStr = "";
+  let bodySel = null;
+  const now = new Date();
+  let clock = { h: now.getHours(), m: Math.floor(now.getMinutes() / 5) * 5 };
+
+  function load() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { saved = null; }
+    if (saved && typeof saved === "object") {
+      if (saved.me in LI) state.me = saved.me;
+      if (saved.them in LI) state.them = saved.them;
+      if (["auto", "light", "dark"].includes(saved.theme)) state.theme = saved.theme;
+      if (Array.isArray(saved.fav)) state.fav = saved.fav.filter(k => k in T);
+      if (CATS.some(c => c.id === saved.cat)) state.cat = saved.cat;
+    } else {
+      const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+      if (nav in LI) state.me = nav;
+      state.them = state.me === "en" ? "es" : "en";
+    }
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* storage unavailable: carry on */ }
+  }
+
+  /* ---------- words ---------- */
+  const ui = key => UI[key][LI[state.me]];
+  const dirOf = lang => LANGS[LI[lang]].dir;
+  const tagOf = lang => INTL_TAG[lang] || lang;
+  function setText(el, text, lang) { el.textContent = text; el.lang = lang; el.dir = dirOf(lang); return el; }
+  function capFirst(s, lang) { return s ? s.charAt(0).toLocaleUpperCase(tagOf(lang)) + s.slice(1) : s; }
+
+  function nativeDigits(v, lang) {
+    const nu = NATIVE_DIGITS[lang];
+    if (!nu) return null;
+    try { return new Intl.NumberFormat(lang + "-u-nu-" + nu, { useGrouping: false }).format(v); } catch (e) { return null; }
+  }
+  function fmtTime(h, m, lang) {
+    try {
+      return new Intl.DateTimeFormat(tagOf(lang), { hour: "numeric", minute: "2-digit" }).format(new Date(2000, 0, 1, h, m));
+    } catch (e) { return h + ":" + String(m).padStart(2, "0"); }
+  }
+  function fmtDay(offset, lang) {
+    try { return capFirst(new Intl.RelativeTimeFormat(tagOf(lang), { numeric: "auto" }).format(offset, "day"), lang); }
+    catch (e) { return (offset > 0 ? "+" : "") + offset; }
+  }
+  function fmtWeekday(d, lang) {
+    try {
+      return capFirst(new Intl.DateTimeFormat(tagOf(lang), { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 1 + d))), lang);
+    } catch (e) { return String(d + 1); }
+  }
+  function fmtDate(iso, lang) {
+    try {
+      return capFirst(new Intl.DateTimeFormat(tagOf(lang), { weekday: "long", day: "numeric", month: "long", year: "numeric", calendar: "gregory", timeZone: "UTC" })
+        .format(new Date(iso + "T12:00:00Z")), lang);
+    } catch (e) { return iso; }
+  }
+  function fieldName(field, lang) {
+    try { return new Intl.DisplayNames(tagOf(lang), { type: "dateTimeField" }).of(field) || ""; } catch (e) { return ""; }
+  }
+
+  /* An item is anything that can be shown, spoken or added to the message:
+     {t:"p",k} phrase tile · {t:"body",k} body part · {t:"n",v} number
+     {t:"time",h,m} · {t:"day",o} · {t:"wd",d} weekday · {t:"date",iso} */
+  function itemText(it, lang, short) {
+    const i = LI[lang];
+    switch (it.t) {
+      case "p": return T[it.k][i];
+      case "body": return short ? BODY[it.k][i] : T.hurts[i] + " — " + BODY[it.k][i];
+      case "n": { const nat = nativeDigits(it.v, lang); return nat && nat !== String(it.v) ? it.v + " · " + nat : String(it.v); }
+      case "time": return fmtTime(it.h, it.m, lang);
+      case "day": return fmtDay(it.o, lang);
+      case "wd": return fmtWeekday(it.d, lang);
+      case "date": return fmtDate(it.iso, lang);
+    }
+    return "";
+  }
+  function itemSpeak(it, lang) {
+    if (it.t === "n") return String(it.v);
+    if (it.t === "body") return T.hurts[LI[lang]] + ", " + BODY[it.k][LI[lang]];
+    return itemText(it, lang);
+  }
+  function itemPic(it) {
+    switch (it.t) {
+      case "p": return icon(it.k);
+      case "body": return bodySvg(bodySide(it.k), it.k);
+      case "n": return svg(numberIcon(it.v));
+      case "time": return svg(clockIcon(it.h, it.m));
+      case "day": return svg(dayIcon(it.o));
+      case "wd": return svg(weekdayIcon(it.d));
+      case "date": return svg(dateIcon(Number(it.iso.slice(8, 10))));
+    }
+    return "";
+  }
+  function catOf(it) {
+    if (it.t === "p") { const c = CATS.find(c => c.tiles.includes(it.k)); return c ? c.id : "words"; }
+    if (it.t === "body") return "body";
+    if (it.t === "n") return "numbers";
+    return "time";
+  }
+
+  /* ---------- speech (device voices only, so nothing is sent anywhere) ---------- */
+  let voices = [];
+  const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+  function loadVoices() { try { voices = synth ? synth.getVoices() || [] : []; } catch (e) { voices = []; } }
+  function voiceFor(lang) {
+    const tag = LANGS[LI[lang]].tag.toLowerCase();
+    const fit = voices.filter(v => v.localService !== false && String(v.lang).toLowerCase().replace("_", "-").split("-")[0] === lang);
+    if (!fit.length) return null;
+    return fit.find(v => String(v.lang).toLowerCase().replace("_", "-") === tag) || fit.find(v => v.default) || fit[0];
+  }
+  function speak(text, lang) {
+    if (!synth || !text) return false;
+    if (!voices.length) loadVoices();
+    const v = voiceFor(lang);
+    if (!v) return false;
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = v; u.lang = v.lang; u.rate = 0.9;
+      synth.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  function hush() { try { if (synth) synth.cancel(); } catch (e) { /* nothing to stop */ } }
+  if (synth) {
+    loadVoices();
+    try { synth.addEventListener("voiceschanged", loadVoices); } catch (e) { synth.onvoiceschanged = loadVoices; }
+  }
+
+  /* ---------- small builders ---------- */
+  function el(tag, cls, html) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html) n.innerHTML = html;
+    return n;
+  }
+  function actionBtn(icKey, uiKey, cls, onClick) {
+    const b = el("button", "abtn " + (cls || ""));
+    b.type = "button";
+    b.appendChild(el("span", "abtn-ic", icon(icKey)));
+    b.appendChild(el("span")).textContent = ui(uiKey);
+    b.addEventListener("click", onClick);
+    return b;
+  }
+  function tileEl(it, short) {
+    const wrap = el("div", "tile c-" + catOf(it));
+    const main = el("button", "tile-main");
+    main.type = "button";
+    main.appendChild(el("span", "tile-pic", itemPic(it)));
+    setText(main.appendChild(el("span", "tile-me")), itemText(it, state.me, short), state.me);
+    if (state.them !== state.me) setText(main.appendChild(el("span", "tile-them")), itemText(it, state.them, short), state.them);
+    main.addEventListener("click", () => openDetail(it));
+    const add = el("button", "tile-add", icon("_plus"));
+    add.type = "button";
+    add.setAttribute("aria-label", ui("add") + ": " + itemText(it, state.me, short));
+    add.title = ui("add");
+    add.addEventListener("click", () => addToMsg(it));
+    wrap.appendChild(main);
+    wrap.appendChild(add);
+    return wrap;
+  }
+  function gridOf(items, short) {
+    const g = el("div", "grid");
+    items.forEach(it => g.appendChild(tileEl(it, short)));
+    return g;
+  }
+
+  /* ---------- panels ---------- */
+  function renderCats() {
+    const nav = $("cats");
+    nav.textContent = "";
+    CATS.forEach(c => {
+      const b = el("button", "cat c-" + c.id);
+      b.type = "button";
+      b.dataset.cat = c.id;
+      if (c.id === state.cat) b.setAttribute("aria-current", "true");
+      b.appendChild(el("span", "cat-ic", icon(c.icon)));
+      b.appendChild(el("span", "cat-l")).textContent = ui(c.id);
+      b.addEventListener("click", () => { state.cat = c.id; save(); renderCats(); renderMain(); });
+      nav.appendChild(b);
+    });
+    const on = nav.querySelector('[aria-current="true"]');
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function renderMain() {
+    const main = $("main");
+    main.textContent = "";
+    const cat = CATS.find(c => c.id === state.cat) || CATS[0];
+    if (cat.id === "body") return renderBody(main);
+    if (cat.id === "numbers") return renderNumbers(main);
+    if (cat.id === "time") return renderTime(main);
+    if (cat.id === "fav") {
+      if (!state.fav.length) { main.appendChild(el("p", "empty")).textContent = ui("noFav"); return; }
+      main.appendChild(gridOf(state.fav.map(k => ({ t: "p", k }))));
+      return;
+    }
+    main.appendChild(gridOf(cat.tiles.map(k => ({ t: "p", k }))));
+  }
+
+  function renderBody(main) {
+    main.appendChild(el("h2", "panel-h")).textContent = ui("tapHurts");
+    const wrap = el("div", "bodywrap");
+    const figs = el("div", "figs", bodySvg("front", bodySel) + bodySvg("back", bodySel));
+    figs.addEventListener("click", e => {
+      const hit = e.target.closest && e.target.closest("[data-part]");
+      if (!hit) return;
+      bodySel = hit.dataset.part;
+      figs.innerHTML = bodySvg("front", bodySel) + bodySvg("back", bodySel);
+      openDetail({ t: "body", k: bodySel });
+    });
+    wrap.appendChild(figs);
+    const parts = el("div", "parts");
+    Object.keys(BODY).forEach(k => {
+      const tile = tileEl({ t: "body", k }, true);
+      tile.querySelector(".tile-main").addEventListener("click", () => {
+        bodySel = k;
+        figs.innerHTML = bodySvg("front", bodySel) + bodySvg("back", bodySel);
+      });
+      parts.appendChild(tile);
+    });
+    wrap.appendChild(parts);
+    main.appendChild(wrap);
+  }
+
+  function renderNumbers(main) {
+    const pad = el("div", "numpad");
+    const out = el("div", "num-out");
+    out.setAttribute("aria-live", "polite");
+    const big = out.appendChild(el("div", "num-big"));
+    const alt = out.appendChild(el("div", "num-alt"));
+    pad.appendChild(out);
+    const item = () => ({ t: "n", v: Number(numStr) });
+    const btns = [];
+    function refresh() {
+      big.textContent = numStr === "" ? "–" : numStr;
+      const nat = numStr === "" ? null : (nativeDigits(Number(numStr), state.them) || nativeDigits(Number(numStr), state.me));
+      alt.textContent = nat && nat !== numStr ? nat : "";
+      btns.forEach(b => { b.disabled = numStr === ""; });
+    }
+    const keys = el("div", "keys");
+    const press = d => { if (numStr.length < 9) numStr = numStr === "0" ? d : numStr + d; refresh(); };
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9"].forEach(d => {
+      const k = el("button", "key"); k.type = "button"; k.textContent = d;
+      k.addEventListener("click", () => press(d));
+      keys.appendChild(k);
+    });
+    const back = el("button", "key", icon("_back")); back.type = "button";
+    back.setAttribute("aria-label", "⌫");
+    back.addEventListener("click", () => { numStr = numStr.slice(0, -1); refresh(); });
+    const zero = el("button", "key"); zero.type = "button"; zero.textContent = "0";
+    zero.addEventListener("click", () => press("0"));
+    const wipe = el("button", "key", icon("_trash")); wipe.type = "button";
+    wipe.setAttribute("aria-label", ui("clear")); wipe.title = ui("clear");
+    wipe.addEventListener("click", () => { numStr = ""; refresh(); });
+    keys.appendChild(back); keys.appendChild(zero); keys.appendChild(wipe);
+    pad.appendChild(keys);
+    const row = el("div", "row-btns");
+    btns.push(row.appendChild(actionBtn("_speak", "speak", "primary", () => { if (!speak(itemSpeak(item(), state.them), state.them)) showItems([item()]); })));
+    btns.push(row.appendChild(actionBtn("_expand", "show", "", () => showItems([item()]))));
+    btns.push(row.appendChild(actionBtn("_plus", "add", "", () => addToMsg(item()))));
+    pad.appendChild(row);
+    main.appendChild(pad);
+    refresh();
+  }
+
+  function renderTime(main) {
+    const wrap = el("div", "timewrap");
+    const box = el("div", "clockbox");
+    const pic = box.appendChild(el("div", "clock-pic"));
+    const txt = box.appendChild(el("div", "clock-txt"));
+    const alt = box.appendChild(el("div", "clock-alt"));
+    txt.setAttribute("aria-live", "polite");
+    const item = () => ({ t: "time", h: clock.h, m: clock.m });
+    function refresh() {
+      pic.innerHTML = svg(clockIcon(clock.h, clock.m));
+      setText(txt, fmtTime(clock.h, clock.m, state.them), state.them);
+      setText(alt, state.me === state.them ? "" : fmtTime(clock.h, clock.m, state.me), state.me);
+    }
+    const steps = el("div", "steps");
+    function stepper(field, change) {
+      const s = el("div", "step");
+      const name = fieldName(field, state.me);
+      const minus = el("button", "", icon("_minus")); minus.type = "button"; minus.setAttribute("aria-label", "− " + name);
+      const plus = el("button", "", icon("_plus")); plus.type = "button"; plus.setAttribute("aria-label", "+ " + name);
+      minus.addEventListener("click", () => { change(-1); refresh(); });
+      plus.addEventListener("click", () => { change(1); refresh(); });
+      s.appendChild(minus);
+      setText(s.appendChild(el("span")), name, state.me);
+      s.appendChild(plus);
+      return s;
+    }
+    steps.appendChild(stepper("hour", d => { clock.h = (clock.h + d + 24) % 24; }));
+    steps.appendChild(stepper("minute", d => { clock.m = (clock.m + d * 5 + 60) % 60; }));
+    box.appendChild(steps);
+    const row = el("div", "row-btns");
+    row.appendChild(actionBtn("_speak", "speak", "primary", () => { if (!speak(itemSpeak(item(), state.them), state.them)) showItems([item()]); }));
+    row.appendChild(actionBtn("_expand", "show", "", () => showItems([item()])));
+    row.appendChild(actionBtn("_plus", "add", "", () => addToMsg(item())));
+    box.appendChild(row);
+    wrap.appendChild(box);
+
+    const right = el("div");
+    const days = [{ t: "day", o: -1 }, { t: "day", o: 0 }, { t: "day", o: 1 }];
+    for (let d = 0; d < 7; d++) days.push({ t: "wd", d });
+    right.appendChild(gridOf(days));
+    const dbox = el("div", "datebox");
+    const input = el("input");
+    input.type = "date";
+    const t0 = new Date();
+    input.value = t0.getFullYear() + "-" + String(t0.getMonth() + 1).padStart(2, "0") + "-" + String(t0.getDate()).padStart(2, "0");
+    input.setAttribute("aria-label", fieldName("day", state.me) || "date");
+    dbox.appendChild(input);
+    dbox.appendChild(actionBtn("_expand", "show", "", () => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(input.value)) openDetail({ t: "date", iso: input.value });
+    }));
+    right.appendChild(dbox);
+    wrap.appendChild(right);
+    main.appendChild(wrap);
+    refresh();
+  }
+
+  /* ---------- message strip ---------- */
+  function addToMsg(it) {
+    if (msg.length >= 12) return;
+    msg.push(it);
+    renderStrip();
+    const chips = $("chips");
+    chips.scrollLeft = dirOf(state.me) === "rtl" ? -chips.scrollWidth : chips.scrollWidth;
+  }
+  function renderStrip() {
+    const chips = $("chips");
+    chips.textContent = "";
+    chips.dir = dirOf(state.me);
+    if (!msg.length) {
+      chips.appendChild(el("span", "chips-hint")).textContent = ui("hint");
+    }
+    msg.forEach((it, idx) => {
+      const short = it.t === "body";
+      const c = el("button", "chip");
+      c.type = "button";
+      c.appendChild(el("span", "chip-pic", itemPic(it)));
+      setText(c.appendChild(el("span")), itemText(it, state.me, short), state.me);
+      c.appendChild(el("span", "chip-x", icon("_close")));
+      c.setAttribute("aria-label", ui("clear") + ": " + itemText(it, state.me, short));
+      c.addEventListener("click", () => { msg.splice(idx, 1); renderStrip(); });
+      chips.appendChild(c);
+    });
+    setText($("strip-them"), msg.map(it => itemText(it, state.them)).join(" · "), state.them);
+    ["strip-speak", "strip-show", "strip-clear"].forEach(id => { $(id).disabled = !msg.length; });
+  }
+
+  /* ---------- one picture, large ---------- */
+  function openDetail(it) {
+    cur = it;
+    $("d-pic").innerHTML = itemPic(it);
+    setText($("d-them"), itemText(it, state.them), state.them);
+    setText($("d-me"), state.me === state.them ? "" : itemText(it, state.me), state.me);
+    const favBtn = $("d-fav");
+    favBtn.hidden = it.t !== "p";
+    if (it.t === "p") paintFav();
+    const d = $("detail");
+    if (!d.open) d.showModal();
+    const ok = speak(itemSpeak(it, state.them), state.them);
+    const note = $("d-note");
+    note.hidden = ok;
+    if (!ok) setText(note, ui("noVoice"), state.me);
+    $("d-speak").focus();
+  }
+  function paintFav() {
+    const on = cur && cur.t === "p" && state.fav.includes(cur.k);
+    $("d-fav").setAttribute("aria-pressed", on ? "true" : "false");
+    $("d-fav-ic").innerHTML = icon(on ? "_starOn" : "_star");
+  }
+
+  /* ---------- show this to someone ---------- */
+  function showItems(items) {
+    if (!items.length) return;
+    shown = items.slice();
+    const box = $("show-items");
+    box.textContent = "";
+    box.dataset.n = items.length > 3 ? "many" : String(items.length);
+    const longest = Math.max.apply(null, items.map(it => itemText(it, state.them).length));
+    box.dataset.long = longest > 16 ? "1" : "0";
+    items.forEach(it => {
+      const one = el("div", "show-item");
+      one.appendChild(el("div", "show-pic", itemPic(it)));
+      const txt = one.appendChild(el("div", "show-txt"));
+      setText(txt.appendChild(el("p", "show-them")), itemText(it, state.them), state.them);
+      if (state.me !== state.them) setText(txt.appendChild(el("p", "show-me")), itemText(it, state.me), state.me);
+      box.appendChild(one);
+    });
+    $("show-full").hidden = !document.fullscreenEnabled;
+    const d = $("show");
+    if (!d.open) d.showModal();
+    $("show-close").focus();
+  }
+  function leaveFullscreen() {
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { /* already out */ }
+  }
+
+  /* ---------- wiring ---------- */
+  function applyTheme() {
+    if (state.theme === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", state.theme);
+  }
+  function applyLang() {
+    document.documentElement.lang = state.me;
+    document.documentElement.dir = dirOf(state.me);
+    document.querySelectorAll("[data-ui]").forEach(n => { n.textContent = ui(n.dataset.ui); });
+    document.querySelectorAll("[data-ui-label]").forEach(n => {
+      n.setAttribute("aria-label", ui(n.dataset.uiLabel));
+      n.title = ui(n.dataset.uiLabel);
+    });
+    $("cats").setAttribute("aria-label", ui("words"));
+    $("strip").setAttribute("aria-label", ui("add"));
+    $("show").setAttribute("aria-label", ui("show"));
+    $("sel-me").value = state.me;
+    $("sel-them").value = state.them;
+    renderCats();
+    renderMain();
+    renderStrip();
+  }
+
+  function init() {
+    load();
+    applyTheme();
+    document.querySelectorAll("[data-ic]").forEach(n => { n.innerHTML = icon(n.dataset.ic); });
+    $("btn-theme").innerHTML = icon("_theme");
+    $("btn-about").innerHTML = icon("_info");
+    $("btn-swap").innerHTML = icon("_swap");
+    $("d-close").innerHTML = icon("_close");
+    $("about-close").innerHTML = icon("_close");
+
+    ["sel-me", "sel-them"].forEach(id => {
+      const sel = $(id);
+      LANGS.forEach(l => {
+        const o = document.createElement("option");
+        o.value = l.code; o.textContent = l.name; o.lang = l.code;
+        sel.appendChild(o);
+      });
+    });
+    $("sel-me").addEventListener("change", e => { state.me = e.target.value; save(); applyLang(); });
+    $("sel-them").addEventListener("change", e => { state.them = e.target.value; save(); applyLang(); });
+    $("btn-swap").addEventListener("click", () => {
+      const a = state.me; state.me = state.them; state.them = a; save(); applyLang();
+    });
+    $("btn-theme").addEventListener("click", () => {
+      const dark = state.theme === "dark" || (state.theme === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      state.theme = dark ? "light" : "dark";
+      save(); applyTheme();
+    });
+    $("btn-about").addEventListener("click", () => $("about").showModal());
+    $("about-close").addEventListener("click", () => $("about").close());
+
+    $("d-close").addEventListener("click", () => $("detail").close());
+    $("d-speak").addEventListener("click", () => {
+      if (!cur) return;
+      const ok = speak(itemSpeak(cur, state.them), state.them);
+      $("d-note").hidden = ok;
+      if (!ok) setText($("d-note"), ui("noVoice"), state.me);
+    });
+    $("d-show").addEventListener("click", () => { if (cur) showItems([cur]); });
+    $("d-add").addEventListener("click", () => { if (cur) { addToMsg(cur); $("detail").close(); } });
+    $("d-fav").addEventListener("click", () => {
+      if (!cur || cur.t !== "p") return;
+      const i = state.fav.indexOf(cur.k);
+      if (i >= 0) state.fav.splice(i, 1); else state.fav.push(cur.k);
+      save(); paintFav();
+      if (state.cat === "fav") renderMain();
+    });
+    $("detail").addEventListener("close", hush);
+
+    $("show-speak").addEventListener("click", () => {
+      speak(shown.map(it => itemSpeak(it, state.them)).join(", "), state.them);
+    });
+    $("show-full").addEventListener("click", () => {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen().catch(() => {});
+      } catch (e) { /* full screen not allowed here: the view already fills the window */ }
+    });
+    $("show-close").addEventListener("click", () => $("show").close());
+    $("show").addEventListener("close", () => { hush(); leaveFullscreen(); });
+
+    // tap outside a sheet closes it
+    ["detail", "about"].forEach(id => {
+      $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).close(); });
+    });
+
+    $("strip-speak").addEventListener("click", () => {
+      if (!speak(msg.map(it => itemSpeak(it, state.them)).join(", "), state.them)) showItems(msg);
+    });
+    $("strip-show").addEventListener("click", () => showItems(msg));
+    $("strip-clear").addEventListener("click", () => { msg = []; renderStrip(); hush(); });
+
+    applyLang();
+  }
+
+  init();
+})();

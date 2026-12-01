@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<meta name="color-scheme" content="light dark">
+<title>Point to Talk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span>Point to Talk</h1>
+    <div class="top-btns">
+      <button type="button" class="ibtn" id="btn-theme" data-ui-label="theme"></button>
+      <button type="button" class="ibtn" id="btn-about" data-ui-label="about"></button>
+    </div>
+  </div>
+  <div class="langs">
+    <label class="lang">
+      <span class="lang-cap" data-ui="myLang"></span>
+      <select id="sel-me"></select>
+    </label>
+    <button type="button" class="ibtn" id="btn-swap" data-ui-label="swap"></button>
+    <label class="lang">
+      <span class="lang-cap" data-ui="theirLang"></span>
+      <select id="sel-them"></select>
+    </label>
+  </div>
+  <nav class="cats" id="cats" aria-label="Categories"></nav>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<section class="strip" id="strip" aria-label="Message">
+  <div class="strip-body">
+    <div class="chips" id="chips" aria-live="polite"></div>
+    <p class="strip-them" id="strip-them"></p>
+  </div>
+  <div class="strip-btns">
+    <button type="button" class="abtn primary" id="strip-speak"><span class="abtn-ic" data-ic="_speak"></span><span data-ui="speak"></span></button>
+    <button type="button" class="abtn" id="strip-show"><span class="abtn-ic" data-ic="_expand"></span><span data-ui="show"></span></button>
+    <button type="button" class="abtn" id="strip-clear"><span class="abtn-ic" data-ic="_trash"></span><span data-ui="clear"></span></button>
+  </div>
+</section>
+
+<!-- one picture, large, in both languages -->
+<dialog id="detail" class="sheet" aria-labelledby="d-them">
+  <button type="button" class="ibtn sheet-x" id="d-close" data-ui-label="close"></button>
+  <div class="d-pic" id="d-pic"></div>
+  <p class="d-them" id="d-them"></p>
+  <p class="d-me" id="d-me"></p>
+  <p class="d-note" id="d-note" hidden></p>
+  <div class="d-actions">
+    <button type="button" class="abtn primary" id="d-speak"><span class="abtn-ic" data-ic="_speak"></span><span data-ui="speak"></span></button>
+    <button type="button" class="abtn" id="d-show"><span class="abtn-ic" data-ic="_expand"></span><span data-ui="show"></span></button>
+    <button type="button" class="abtn" id="d-add"><span class="abtn-ic" data-ic="_plus"></span><span data-ui="add"></span></button>
+    <button type="button" class="abtn" id="d-fav" aria-pressed="false"><span class="abtn-ic" id="d-fav-ic"></span><span data-ui="fav"></span></button>
+  </div>
+</dialog>
+
+<!-- show this to someone: full screen, very high contrast -->
+<dialog id="show" class="show" aria-label="Show">
+  <div class="show-items" id="show-items"></div>
+  <div class="show-btns">
+    <button type="button" class="abtn" id="show-speak"><span class="abtn-ic" data-ic="_speak"></span><span data-ui="speak"></span></button>
+    <button type="button" class="abtn" id="show-full"><span class="abtn-ic" data-ic="_expand"></span><span data-ui="fullscreen"></span></button>
+    <button type="button" class="abtn" id="show-close"><span class="abtn-ic" data-ic="_close"></span><span data-ui="close"></span></button>
+  </div>
+</dialog>
+
+<dialog id="about" class="sheet" aria-labelledby="about-h">
+  <button type="button" class="ibtn sheet-x" id="about-close" data-ui-label="close"></button>
+  <h2 id="about-h">Point to Talk</h2>
+  <p class="about-warn" data-ui="disclaimer"></p>
+  <p data-ui="privacy"></p>
+  <p data-ui="review"></p>
+  <p class="about-small">xElitex</p>
+</dialog>
+
+<script src="phrases.js"></script>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
