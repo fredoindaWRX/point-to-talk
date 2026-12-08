@@ -414,6 +414,47 @@
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { /* already out */ }
   }
 
+  /* ---------- printable cards ---------- */
+  function printItems(catId) {
+    const cat = CATS.find(c => c.id === catId);
+    if (catId === "body") return Object.keys(BODY).map(k => ({ t: "body", k }));
+    if (catId === "numbers") { const a = []; for (let v = 0; v <= 10; v++) a.push({ t: "n", v }); return a; }
+    if (catId === "time") { const a = [{ t: "day", o: -1 }, { t: "day", o: 0 }, { t: "day", o: 1 }]; for (let d = 0; d < 7; d++) a.push({ t: "wd", d }); return a; }
+    if (catId === "fav") return state.fav.map(k => ({ t: "p", k }));
+    return cat ? cat.tiles.map(k => ({ t: "p", k })) : [];
+  }
+  function printPage(catId) {
+    const items = printItems(catId);
+    const page = el("section", "ppage");
+    const head = page.appendChild(el("div", "ph"));
+    setText(head.appendChild(el("span", "ph-them")), UI[catId][LI[state.them]], state.them);
+    if (state.me !== state.them) setText(head.appendChild(el("span", "ph-me")), UI[catId][LI[state.me]], state.me);
+    if (catId === "body") page.appendChild(el("div", "pfigs", bodySvg("front", null) + bodySvg("back", null)));
+    const short = catId === "body";
+    const grid = page.appendChild(el("div", "pgrid " + (catId === "body" ? "pg5" : items.length > 12 ? "pg4" : "pg3")));
+    items.forEach(it => {
+      const card = grid.appendChild(el("div", "pcard"));
+      card.appendChild(el("span", "ppic", itemPic(it)));
+      setText(card.appendChild(el("p", "pthem")), itemText(it, state.them, short), state.them);
+      if (state.me !== state.them) setText(card.appendChild(el("p", "pme")), itemText(it, state.me, short), state.me);
+    });
+    const names = LANGS[LI[state.me]].name + (state.me !== state.them ? " / " + LANGS[LI[state.them]].name : "");
+    page.appendChild(el("p", "pfoot")).textContent = "Point to Talk · " + names;
+    return page;
+  }
+  function buildPrint(catIds) {
+    const box = $("print");
+    box.textContent = "";
+    box.dir = dirOf(state.me);
+    catIds.filter(id => printItems(id).length).forEach(id => box.appendChild(printPage(id)));
+  }
+  const ALL_PRINT = CATS.map(c => c.id).filter(id => id !== "fav");
+  function doPrint(catIds) {
+    buildPrint(catIds);
+    $("printdlg").close();
+    window.print();
+  }
+
   /* ---------- wiring ---------- */
   function applyTheme() {
     if (state.theme === "auto") document.documentElement.removeAttribute("data-theme");
@@ -443,6 +484,8 @@
     document.querySelectorAll("[data-ic]").forEach(n => { n.innerHTML = icon(n.dataset.ic); });
     $("btn-theme").innerHTML = icon("_theme");
     $("btn-about").innerHTML = icon("_info");
+    $("btn-print").innerHTML = icon("_print");
+    $("print-close").innerHTML = icon("_close");
     $("btn-swap").innerHTML = icon("_swap");
     $("d-close").innerHTML = icon("_close");
     $("about-close").innerHTML = icon("_close");
@@ -467,6 +510,10 @@
     });
     $("btn-about").addEventListener("click", () => $("about").showModal());
     $("about-close").addEventListener("click", () => $("about").close());
+    $("btn-print").addEventListener("click", () => $("printdlg").showModal());
+    $("print-close").addEventListener("click", () => $("printdlg").close());
+    $("print-this").addEventListener("click", () => doPrint(state.cat === "fav" && !state.fav.length ? ALL_PRINT : [state.cat]));
+    $("print-all").addEventListener("click", () => doPrint(ALL_PRINT));
 
     $("d-close").addEventListener("click", () => $("detail").close());
     $("d-speak").addEventListener("click", () => {
@@ -499,7 +546,7 @@
     $("show").addEventListener("close", () => { hush(); leaveFullscreen(); });
 
     // tap outside a sheet closes it
-    ["detail", "about"].forEach(id => {
+    ["detail", "about", "printdlg"].forEach(id => {
       $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).close(); });
     });
 
@@ -510,6 +557,17 @@
     $("strip-clear").addEventListener("click", () => { msg = []; renderStrip(); hush(); });
 
     applyLang();
+
+    // index.html#print lays out every category for printing straight away
+    if (location.hash === "#print") buildPrint(ALL_PRINT);
+
+    // when served from a web address, keep a copy so the app opens with no signal
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register("sw.js")
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => { document.documentElement.dataset.offline = "ready"; })
+        .catch(() => {});
+    }
   }
 
   init();

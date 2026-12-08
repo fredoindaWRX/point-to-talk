@@ -135,6 +135,7 @@ const ICONS = {
   _info: `<circle cx="32" cy="32" r="26"/><path class="k" d="M32 30v16"/><circle class="f" cx="32" cy="19" r="3.200"/>`,
   _back: `<path d="M22 12h34a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H22L4 32z"/><path d="M30 24l16 16M46 24L30 40"/>`,
   _trash: `<path d="M8 16h48M24 16V8h16v8M14 16l3 42h30l3-42M26 26v22M38 26v22"/>`,
+  _print: `<path d="M16 22V6h32v16M16 46H6V22h52v24H48"/><path d="M16 36h32v22H16z"/><path class="thin" d="M23 44h18M23 51h12"/>`,
   _minus: `<path class="k" d="M12 32h40"/>`
 };
 

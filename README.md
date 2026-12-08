@@ -8,7 +8,19 @@ By xElitex.
 ## Open it
 
 Double-click `index.html`. That is the whole app: no install, no account, no server, no internet.
-To use it on a phone, copy the folder to the phone and open `index.html` in its browser.
+
+## Print it
+
+Paper works with a dead battery. Tap the printer button at the top, then choose **This category** or **All categories**.
+Each category prints as one page of cards, with the other person's language large and yours small underneath.
+All nine categories make nine pages. Pick the two languages before you print.
+
+## Put it on a phone
+
+There are two ways, depending on whether the app is on a web address.
+
+- **Send one file.** `dist/point-to-talk.html` is the whole app in a single file (about 90 KB). Send it to the phone any way you like (cable, Bluetooth, a message to yourself) and open it in the phone's browser. Rebuild it after changes with `node build.js`. Android browsers open such files directly; on an iPhone, local files open in a preview that may not run the app, so the web-address route below is the reliable one there.
+- **Install from a web address.** If the folder is served from an `https` address, the browser offers "Add to Home Screen" / "Install". After the first visit the app keeps its own copy and opens with no signal. It is not hosted anywhere yet; that is a choice for whoever runs it.
 
 ## What is in it
 
@@ -18,12 +30,13 @@ To use it on a phone, copy the folder to the phone and open `index.html` in its 
 - **Numbers and time**: a number pad, a clock, yesterday / today / tomorrow, weekdays and a date picker.
 - **Show**: a full-screen, black-and-white, very large view to hold up to someone.
 - **Favourites**: open a tile and tap the star.
+- **Printable cards**: every category as a page of cards.
 - **12 languages** on each side: English, Spanish, Mandarin Chinese, Hindi, Arabic, French, Portuguese, Russian, Bengali, Urdu, Swahili, Ukrainian. Arabic and Urdu lay out right to left.
 - Light and dark themes, large touch targets, keyboard and screen-reader support.
 
 ## Privacy
 
-- Nothing leaves the device. The page makes no network requests, and a content security policy in `index.html` blocks them outright.
+- Nothing leaves the device. The page makes no network requests beyond loading its own files, and a content security policy in `index.html` blocks everything else outright.
 - No analytics, no accounts, no cookies.
 - Your chosen languages, theme and favourites are kept in this browser's local storage only. Clearing site data removes them.
 - Speech uses only voices installed on the device. Online voices are never used, because they would send the text to a server. If the device has no voice for a language, the app shows the text and stays silent. You can add voices in your system's language settings.
@@ -48,3 +61,5 @@ This is not a medical or emergency service. In an emergency, call your local eme
 | `phrases.js` | languages, phrases, interface words |
 | `icons.js` | the pictograms, drawn as inline SVG |
 | `app.js` | behaviour |
+| `sw.js`, `manifest.webmanifest`, `icon*` | offline copy and home-screen install, used only when served from a web address |
+| `build.js` | makes `dist/point-to-talk.html`, the one-file version |

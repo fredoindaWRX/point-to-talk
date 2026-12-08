@@ -311,3 +311,37 @@ dialog::backdrop { background: rgba(8, 10, 12, .62); }
 .show-items[data-n="3"] { --ps: 25vmin; --fs: 8vmin; }
 .show-items[data-n="many"] { --ps: 19vmin; --fs: 6.5vmin; }
 .show-txt { min-width: 0; }
+
+#printdlg h2 { margin: 4px 0 6px; font-size: 1.4rem; }
+
+/* ---------- printable cards ---------- */
+#print { display: none; }
+@media print {
+  @page { margin: 11mm; }
+  html, body { background: #fff !important; min-height: 0; display: block; }
+  body > *:not(#print) { display: none !important; }
+  #print {
+    display: block; color: #000; color-scheme: light;
+    --ink: #000; --ink-2: #333; --surface: #fff; --surface-2: #eee; --line: #000;
+    --red: #c42b18; --blue: #1763ad; --green: #18753a; --warn: #f3b61f;
+  }
+  #print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ppage { break-after: page; }
+  .ppage:last-child { break-after: auto; }
+  .ph { display: flex; align-items: baseline; gap: 12pt; border-bottom: 2pt solid #000; padding-bottom: 3pt; margin-bottom: 7pt; }
+  .ph-them { font-size: 22pt; font-weight: 800; }
+  .ph-me { font-size: 13pt; color: #333; }
+  .pgrid { display: grid; gap: 4mm; }
+  .pg3 { grid-template-columns: repeat(3, 1fr); --pp: 25mm; --pt: 15pt; }
+  .pg4 { grid-template-columns: repeat(4, 1fr); --pp: 21mm; --pt: 12.5pt; }
+  .pg5 { grid-template-columns: repeat(5, 1fr); --pp: 17mm; --pt: 12pt; }
+  .pcard { border: 1.5pt solid #000; border-radius: 4mm; padding: 3mm 2mm; text-align: center; break-inside: avoid; }
+  .ppic { display: block; width: var(--pp); height: var(--pp); margin: 0 auto 1.5mm; }
+  .ppic .bodyfig { height: 100%; width: auto; max-width: none; margin-inline: auto; display: block; }
+  .ppic .bp { stroke-width: 5; }
+  .pthem { font-size: var(--pt); font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+  .pme { font-size: 9.5pt; color: #333; line-height: 1.25; overflow-wrap: anywhere; }
+  .pfigs { display: flex; justify-content: center; gap: 12mm; margin-bottom: 5mm; direction: ltr; }
+  .pfigs .bodyfig { width: 34mm; max-width: none; height: auto; }
+  .pfoot { margin-top: 4mm; font-size: 8pt; color: #333; }
+}
