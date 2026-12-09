@@ -1,6 +1,6 @@
 /* Point to Talk — offline copy. Only this app's own files are ever fetched or stored. */
 "use strict";
-const CACHE = "point-to-talk-4";
+const CACHE = "point-to-talk-5";
 const FILES = ["./", "index.html", "style.css", "phrases.js", "icons.js", "app.js",
   "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"];
 

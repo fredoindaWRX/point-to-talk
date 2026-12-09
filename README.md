@@ -70,3 +70,7 @@ This is not a medical or emergency service. In an emergency, call your local eme
 | `app.js` | behaviour |
 | `sw.js`, `manifest.webmanifest`, `icon*` | offline copy and home-screen install, used only when served from a web address |
 | `build.js` | makes `dist/point-to-talk.html`, the one-file version |
+
+## Copyright
+
+© 2026 xElitex. All rights reserved. The app is free to use; copying, changing or redistributing it needs written permission. See [LICENSE](LICENSE).
