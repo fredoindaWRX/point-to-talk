@@ -27,6 +27,7 @@ There are two ways, depending on whether the app is on a web address.
 ## What is in it
 
 - **79 picture tiles** grouped by need: urgent help, health, basics (including baby care and a place to sleep), getting around, people and feelings, and small words for building a message.
+- **Local emergency numbers**: police, ambulance and fire for 80 countries, at the top of the urgent page. The country is guessed from the device time zone (no location is read or sent) and can be changed by hand. For the United States it also lists the crisis line (988), local help with food and housing (211) and poison help. Numbers can change, so check them locally.
 - **Search**: type a word in either language to find its picture.
 - **Write**: type your own text (a name, an address) and show it full screen or add it to the message.
 - **Message strip**: tap the `+` on several tiles ("I need" + "Doctor" + "Child"), then speak it, show it or clear it.

@@ -172,6 +172,12 @@ const UI = {
   textSize:  ["Text size", "Tamaño del texto", "文字大小", "अक्षरों का आकार", "حجم النص", "Taille du texte", "Tamanho do texto", "Размер текста", "লেখার আকার", "متن کا سائز", "Ukubwa wa maandishi", "Розмір тексту"],
   speed:     ["Speech speed", "Velocidad de la voz", "语速", "बोलने की गति", "سرعة الصوت", "Vitesse de la voix", "Velocidade da voz", "Скорость речи", "কথার গতি", "بولنے کی رفتار", "Kasi ya sauti", "Швидкість мовлення"],
   autoSpeak: ["Speak when tapped", "Hablar al tocar", "点击时朗读", "दबाने पर बोलें", "النطق عند الضغط", "Parler au toucher", "Falar ao tocar", "Озвучивать при нажатии", "চাপ দিলে বলুন", "دبانے پر بولیں", "Sema unapogusa", "Озвучувати при натисканні"],
+  emergNumbers: ["Emergency numbers", "Números de emergencia", "紧急电话", "आपातकालीन नंबर", "أرقام الطوارئ", "Numéros d'urgence", "Números de emergência", "Экстренные номера", "জরুরি নম্বর", "ہنگامی نمبر", "Namba za dharura", "Екстрені номери"],
+  country:   ["Country", "País", "国家", "देश", "البلد", "Pays", "País", "Страна", "দেশ", "ملک", "Nchi", "Країна"],
+  numNote:   ["Numbers can change. Check locally.", "Los números pueden cambiar. Confirma en el lugar.", "号码可能变更，请在当地确认。", "नंबर बदल सकते हैं। स्थानीय रूप से जाँच लें।", "قد تتغير الأرقام. تحقق محليًا.", "Les numéros peuvent changer. Vérifiez sur place.", "Os números podem mudar. Confirme no local.", "Номера могут меняться. Уточняйте на месте.", "নম্বর বদলাতে পারে। স্থানীয়ভাবে যাচাই করুন।", "نمبر بدل سکتے ہیں۔ مقامی طور پر تصدیق کریں۔", "Namba zinaweza kubadilika. Thibitisha mahali ulipo.", "Номери можуть змінюватися. Уточнюйте на місці."],
+  crisisLine: ["Crisis line", "Línea de crisis", "心理危机热线", "संकट हेल्पलाइन", "خط الأزمات", "Ligne de crise", "Linha de crise", "Кризисная линия", "সংকট হেল্পলাইন", "بحران ہیلپ لائن", "Simu ya msaada wa kihisia", "Кризова лінія"],
+  localHelp: ["Local help: food, housing", "Ayuda local: comida, vivienda", "本地援助：食物、住房", "स्थानीय मदद: भोजन, आवास", "مساعدة محلية: طعام، سكن", "Aide locale : nourriture, logement", "Ajuda local: comida, moradia", "Местная помощь: еда, жильё", "স্থানীয় সাহায্য: খাবার, বাসস্থান", "مقامی مدد: خوراک، رہائش", "Msaada wa karibu: chakula, makazi", "Місцева допомога: їжа, житло"],
+  poison:    ["Poison help", "Ayuda por envenenamiento", "中毒求助", "ज़हर से जुड़ी मदद", "مساعدة التسمم", "Aide en cas d'empoisonnement", "Ajuda para envenenamento", "Помощь при отравлении", "বিষক্রিয়ায় সাহায্য", "زہر خورانی میں مدد", "Msaada wa sumu", "Допомога при отруєнні"],
   fullscreen: ["Full screen", "Pantalla completa", "全屏", "पूरी स्क्रीन", "ملء الشاشة", "Plein écran", "Tela cheia", "Во весь экран", "পূর্ণ পর্দা", "پوری اسکرین", "Skrini nzima", "На весь екран"],
   hint:      ["Tap pictures to build a message", "Toca imágenes para crear un mensaje", "点击图片组成句子", "संदेश बनाने के लिए चित्र दबाएँ", "اضغط على الصور لتكوين رسالة", "Touchez les images pour composer un message", "Toque nas imagens para criar uma mensagem", "Нажимайте на картинки, чтобы составить сообщение", "বার্তা তৈরি করতে ছবিতে চাপ দিন", "پیغام بنانے کے لیے تصویریں دبائیں", "Gusa picha ili kuunda ujumbe", "Натискайте на картинки, щоб скласти повідомлення"],
   tapHurts:  ["Tap where it hurts", "Toca donde duele", "点击疼痛的部位", "जहाँ दर्द है वहाँ दबाएँ", "اضغط على مكان الألم", "Touchez là où ça fait mal", "Toque onde dói", "Нажмите там, где болит", "যেখানে ব্যথা সেখানে চাপ দিন", "جہاں درد ہے وہاں دبائیں", "Gusa mahali panapouma", "Натисніть там, де болить"],
@@ -222,6 +228,53 @@ const UI = {
 };
 
 /* Which tiles appear under which heading */
+/* Local emergency numbers: [police, ambulance, fire], or one number for all three.
+   Checked against the public list of emergency telephone numbers; numbers can change. */
+const EMERGENCY = {
+  US: ["911"], CA: ["911"], MX: ["911"], GB: ["999"], IE: ["112"],
+  FR: ["17", "15", "18"], DE: ["110", "112", "112"], ES: ["112"], IT: ["112"], PT: ["112"], NL: ["112"],
+  BE: ["101", "112", "112"], CH: ["117", "144", "118"], AT: ["133", "144", "122"],
+  SE: ["112"], NO: ["112", "113", "110"], DK: ["112"], FI: ["112"], IS: ["112"],
+  PL: ["112"], CZ: ["158", "155", "150"], SK: ["158", "155", "150"], HU: ["112"], RO: ["112"], BG: ["112"], HR: ["112"],
+  GR: ["100", "166", "199"], TR: ["112"], RU: ["102", "103", "101"], UA: ["102", "103", "101"], BY: ["102", "103", "101"],
+  IN: ["112"], PK: ["15", "1122", "16"], BD: ["999"], NP: ["100", "102", "101"], LK: ["119", "110", "110"],
+  CN: ["110", "120", "119"], TW: ["110", "119", "119"], HK: ["999"], JP: ["110", "119", "119"], KR: ["112", "119", "119"],
+  TH: ["191", "1669", "199"], VN: ["113", "115", "114"], PH: ["911"], ID: ["112"], MY: ["999"], SG: ["999", "995", "995"],
+  AU: ["000"], NZ: ["111"],
+  ZA: ["10111", "10177", "10177"], KE: ["999"], TZ: ["112", "114", "115"], NG: ["112"], GH: ["112"], ET: ["911"],
+  EG: ["122", "123", "180"], MA: ["19", "15", "15"], TN: ["197", "190", "198"],
+  SA: ["911"], AE: ["999", "998", "997"], QA: ["999"], KW: ["112"], JO: ["911"], IL: ["100", "101", "102"],
+  LB: ["112", "140", "175"], SY: ["112", "110", "113"], IR: ["110", "115", "125"],
+  BR: ["190", "192", "193"], AR: ["911"], CL: ["133", "131", "132"], CO: ["123"], PE: ["105", "106", "116"],
+  EC: ["911"], UY: ["911"], PY: ["911"], VE: ["911"], CU: ["106", "104", "105"], DO: ["911"], CR: ["911"], PA: ["911"]
+};
+
+/* Other useful numbers: [label key, icon, number to dial, number as shown] */
+const MORE_NUMBERS = {
+  US: [["crisisLine", "sad", "988", "988"], ["localHelp", "home", "211", "211"], ["poison", "medicine", "18002221222", "1-800-222-1222"]]
+};
+
+/* The device's time zone gives a first guess at the country, with nothing sent anywhere. */
+const TZ_CC = {};
+("US:America/New_York,America/Chicago,America/Denver,America/Los_Angeles,America/Phoenix,America/Anchorage,America/Detroit,America/Boise,Pacific/Honolulu,America/Indiana/Indianapolis,America/Kentucky/Louisville;" +
+ "CA:America/Toronto,America/Vancouver,America/Edmonton,America/Winnipeg,America/Halifax,America/St_Johns,America/Regina;" +
+ "MX:America/Mexico_City,America/Cancun,America/Tijuana,America/Monterrey,America/Merida,America/Chihuahua,America/Hermosillo,America/Mazatlan;" +
+ "GB:Europe/London;IE:Europe/Dublin;FR:Europe/Paris;DE:Europe/Berlin,Europe/Busingen;ES:Europe/Madrid,Atlantic/Canary,Africa/Ceuta;IT:Europe/Rome;" +
+ "PT:Europe/Lisbon,Atlantic/Madeira,Atlantic/Azores;NL:Europe/Amsterdam;BE:Europe/Brussels;CH:Europe/Zurich;AT:Europe/Vienna;SE:Europe/Stockholm;" +
+ "NO:Europe/Oslo;DK:Europe/Copenhagen;FI:Europe/Helsinki;IS:Atlantic/Reykjavik;PL:Europe/Warsaw;CZ:Europe/Prague;SK:Europe/Bratislava;HU:Europe/Budapest;" +
+ "RO:Europe/Bucharest;BG:Europe/Sofia;HR:Europe/Zagreb;GR:Europe/Athens;TR:Europe/Istanbul;" +
+ "RU:Europe/Moscow,Europe/Kaliningrad,Europe/Samara,Europe/Volgograd,Asia/Yekaterinburg,Asia/Omsk,Asia/Novosibirsk,Asia/Krasnoyarsk,Asia/Irkutsk,Asia/Yakutsk,Asia/Vladivostok,Asia/Magadan,Asia/Kamchatka;" +
+ "UA:Europe/Kyiv,Europe/Kiev;BY:Europe/Minsk;IN:Asia/Kolkata,Asia/Calcutta;PK:Asia/Karachi;BD:Asia/Dhaka;NP:Asia/Kathmandu,Asia/Katmandu;LK:Asia/Colombo;" +
+ "CN:Asia/Shanghai,Asia/Urumqi;TW:Asia/Taipei;HK:Asia/Hong_Kong;JP:Asia/Tokyo;KR:Asia/Seoul;TH:Asia/Bangkok;VN:Asia/Ho_Chi_Minh,Asia/Saigon;PH:Asia/Manila;" +
+ "ID:Asia/Jakarta,Asia/Makassar,Asia/Jayapura,Asia/Pontianak;MY:Asia/Kuala_Lumpur,Asia/Kuching;SG:Asia/Singapore;" +
+ "AU:Australia/Sydney,Australia/Melbourne,Australia/Brisbane,Australia/Perth,Australia/Adelaide,Australia/Darwin,Australia/Hobart;NZ:Pacific/Auckland;" +
+ "ZA:Africa/Johannesburg;KE:Africa/Nairobi;TZ:Africa/Dar_es_Salaam;NG:Africa/Lagos;GH:Africa/Accra;ET:Africa/Addis_Ababa;EG:Africa/Cairo;MA:Africa/Casablanca;TN:Africa/Tunis;" +
+ "SA:Asia/Riyadh;AE:Asia/Dubai;QA:Asia/Qatar;KW:Asia/Kuwait;JO:Asia/Amman;IL:Asia/Jerusalem;LB:Asia/Beirut;SY:Asia/Damascus;IR:Asia/Tehran;" +
+ "BR:America/Sao_Paulo,America/Manaus,America/Bahia,America/Fortaleza,America/Recife,America/Belem,America/Cuiaba,America/Campo_Grande,America/Porto_Velho,America/Rio_Branco;" +
+ "AR:America/Argentina/Buenos_Aires,America/Buenos_Aires,America/Argentina/Cordoba,America/Argentina/Mendoza;CL:America/Santiago;CO:America/Bogota;PE:America/Lima;" +
+ "EC:America/Guayaquil;UY:America/Montevideo;PY:America/Asuncion;VE:America/Caracas;CU:America/Havana;DO:America/Santo_Domingo;CR:America/Costa_Rica;PA:America/Panama"
+).split(";").forEach(row => { const p = row.split(":"); p[1].split(",").forEach(z => { TZ_CC[z] = p[0]; }); });
+
 const CATS = [
   { id: "search",  icon: "_search",  tiles: [] },
   { id: "urgent",  icon: "danger",   tiles: ["help", "pain", "doctor", "hospital", "ambulance", "police", "lost", "danger", "fire"] },

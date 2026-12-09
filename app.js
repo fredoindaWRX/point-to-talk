@@ -9,7 +9,7 @@
   const NATIVE_DIGITS = { ar: "arab", hi: "deva", bn: "beng", ur: "arabext" };
 
   /* ---------- state ---------- */
-  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true };
+  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true, country: "" };
   let msg = [];                 // the message being built
   let cur = null;               // item open in the detail sheet
   let shown = [];               // items in the full-screen view
@@ -30,10 +30,12 @@
       if ([0, 1, 2].includes(saved.size)) state.size = saved.size;
       if ([0.7, 0.9, 1.1].includes(saved.rate)) state.rate = saved.rate;
       if (typeof saved.auto === "boolean") state.auto = saved.auto;
+      state.country = typeof saved.country === "string" && (saved.country === "" || saved.country in EMERGENCY) ? saved.country : guessCountry();
     } else {
       const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
       if (nav in LI) state.me = nav;
       state.them = state.me === "en" ? "es" : "en";
+      state.country = guessCountry();
     }
   }
   function save() {
@@ -222,6 +224,7 @@
       main.appendChild(gridOf(state.fav.map(k => ({ t: "p", k }))));
       return;
     }
+    if (cat.id === "urgent") renderSos(main);
     main.appendChild(gridOf(cat.tiles.map(k => ({ t: "p", k }))));
   }
 
@@ -439,6 +442,64 @@
     box.appendChild(settingRow(ui("autoSpeak"),
       [{ value: true, html: icon("_speak"), label: ui("autoSpeak") + " ✓" }, { value: false, html: icon("_mute"), label: ui("autoSpeak") + " ✕" }],
       state.auto, v => { state.auto = v; }));
+  }
+
+  /* ---------- local emergency numbers ---------- */
+  function guessCountry() {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (TZ_CC[tz]) return TZ_CC[tz];
+    } catch (e) { /* no guess */ }
+    return "";   // unknown place: show no number rather than a wrong one
+  }
+  function renderSos(main) {
+    const box = el("section", "sos");
+    const top = box.appendChild(el("div", "sos-top"));
+    top.appendChild(el("h2", "panel-h")).textContent = ui("emergNumbers");
+    let names = null;
+    try { names = new Intl.DisplayNames([LANGS[LI[state.me]].tag], { type: "region" }); } catch (e) { names = null; }
+    const nameOf = cc => { try { return (names && names.of(cc)) || cc; } catch (e) { return cc; } };
+    const sel = top.appendChild(el("select"));
+    sel.setAttribute("aria-label", ui("country"));
+    const none = sel.appendChild(el("option"));
+    none.value = "";
+    none.textContent = "— " + ui("country") + " —";
+    Object.keys(EMERGENCY).map(cc => [nameOf(cc), cc]).sort((a, b) => a[0].localeCompare(b[0])).forEach(p => {
+      const o = sel.appendChild(el("option"));
+      o.value = p[1];
+      o.textContent = p[0];
+    });
+    sel.value = state.country;
+    sel.addEventListener("change", () => { state.country = sel.value; save(); renderMain(); });
+    const nums = EMERGENCY[state.country];
+    if (nums) {
+      const row = box.appendChild(el("div", "sos-nums"));
+      const keys = nums.length === 1 ? ["help"] : ["police", "ambulance", "fire"];
+      keys.forEach((k, n) => {
+        const a = el("a", "sos-n", icon(k));
+        a.href = "tel:" + nums[n];
+        setText(a.appendChild(el("span")), T[k][LI[state.me]], state.me);
+        const num = a.appendChild(el("strong"));
+        num.dir = "ltr";
+        num.textContent = nums[n];
+        row.appendChild(a);
+      });
+      const more = MORE_NUMBERS[state.country];
+      if (more) {
+        const list = box.appendChild(el("div", "sos-more"));
+        more.forEach(m => {
+          const a = el("a", "sos-m", icon(m[1]));
+          a.href = "tel:" + m[2];
+          a.appendChild(el("span")).textContent = ui(m[0]);
+          const num = a.appendChild(el("strong"));
+          num.dir = "ltr";
+          num.textContent = m[3];
+          list.appendChild(a);
+        });
+      }
+      box.appendChild(el("p", "sos-note")).textContent = ui("numNote");
+    }
+    main.appendChild(box);
   }
 
   /* ---------- message strip ---------- */

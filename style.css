@@ -385,3 +385,24 @@ html[data-size="2"] { font-size: 128%; }
 .seg .sz0 { font-size: 1rem; } .seg .sz1 { font-size: 1.3rem; } .seg .sz2 { font-size: 1.65rem; }
 #settings { border-block: 1px solid var(--line); padding: 4px 0 8px; margin-bottom: 14px; }
 .c-search { --cc: var(--c-numbers); } .c-write { --cc: var(--c-words); }
+
+/* ---------- local emergency numbers ---------- */
+.sos { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 16px; background: var(--surface); }
+.sos-top { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
+.sos-top .panel-h { margin: 0; }
+.sos select { height: 44px; max-width: 100%; padding: 0 8px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; }
+.sos-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.sos-n {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; text-align: center;
+  border: 1.5px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; font-size: .9rem; line-height: 1.25;
+}
+.sos-n:hover { background: var(--surface-2); }
+.sos-n .pic { width: 34px; height: 34px; }
+.sos-n strong { font-size: 1.6rem; line-height: 1.1; }
+.sos-note { margin: 8px 0 0; font-size: .85rem; opacity: .8; }
+.sos-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+.sos-m { min-width: 0; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
+.sos-m:hover { background: var(--surface-2); }
+.sos-m .pic { width: 28px; height: 28px; flex: none; }
+.sos-m span { flex: 1; text-align: start; line-height: 1.25; }
+.sos-m strong { font-size: 1.15rem; white-space: nowrap; }
