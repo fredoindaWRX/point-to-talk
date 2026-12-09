@@ -417,6 +417,13 @@ html[data-size="2"] { font-size: 128%; }
 .sos-m .pic { width: 28px; height: 28px; flex: none; }
 .sos-m span { flex: 1; text-align: start; line-height: 1.25; }
 .sos-m strong { font-size: 1.15rem; white-space: nowrap; }
+
+/* ---------- install on the phone ---------- */
+.install-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; }
+.install-bar[hidden] { display: none; }
+.install-bar .abtn { flex: 1; min-width: 0; }
+#about-install p { font-size: .98rem; margin-bottom: 8px; }
+@media print { .install-bar { display: none; } }
 </style>
 </head>
 <body>
@@ -443,6 +450,11 @@ html[data-size="2"] { font-size: 128%; }
   </div>
   <nav class="cats" id="cats" aria-label="Categories"></nav>
 </header>
+
+<div class="install-bar" id="install-bar" hidden>
+  <button type="button" class="abtn primary" id="install-btn"><span class="abtn-ic" data-ic="_plus"></span><span data-ui="install"></span></button>
+  <button type="button" class="ibtn" id="install-x" data-ui-label="close"></button>
+</div>
 
 <main id="main" tabindex="-1"></main>
 
@@ -488,6 +500,11 @@ html[data-size="2"] { font-size: 128%; }
   <h2 id="about-h">Point to Talk</h2>
   <p class="about-warn" data-ui="disclaimer"></p>
   <div id="settings"></div>
+  <div id="about-install">
+    <h3 class="set-h" data-ui="install"></h3>
+    <p data-ui="installIos"></p>
+    <p data-ui="installAndroid"></p>
+  </div>
   <p data-ui="privacy"></p>
   <p data-ui="review"></p>
   <div id="about-support" hidden>
@@ -681,6 +698,9 @@ const UI = {
   search:    ["Search", "Buscar", "搜索", "खोजें", "بحث", "Rechercher", "Buscar", "Поиск", "খুঁজুন", "تلاش", "Tafuta", "Пошук"],
   write:     ["Write", "Escribir", "书写", "लिखें", "كتابة", "Écrire", "Escrever", "Написать", "লিখুন", "لکھیں", "Andika", "Написати"],
   settings:  ["Settings", "Ajustes", "设置", "सेटिंग", "الإعدادات", "Réglages", "Ajustes", "Настройки", "সেটিংস", "ترتیبات", "Mipangilio", "Налаштування"],
+  install:   ["Install app", "Instalar app", "安装应用", "ऐप इंस्टॉल करें", "تثبيت التطبيق", "Installer l'appli", "Instalar app", "Установить приложение", "অ্যাপ ইনস্টল করুন", "ایپ انسٹال کریں", "Sakinisha programu", "Встановити застосунок"],
+  installIos: ["iPhone: in Safari, tap Share, then “Add to Home Screen”.", "iPhone: en Safari, toca Compartir y luego «Añadir a pantalla de inicio».", "iPhone：在 Safari 中轻点“分享”，然后选择“添加到主屏幕”。", "iPhone: Safari में शेयर पर टैप करें, फिर “होम स्क्रीन में जोड़ें” चुनें।", "iPhone: في Safari، اضغط على «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».", "iPhone : dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».", "iPhone: no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.", "iPhone: в Safari нажмите «Поделиться», затем «На экран „Домой“».", "iPhone: Safari-তে শেয়ার-এ ট্যাপ করুন, তারপর “হোম স্ক্রিনে যোগ করুন”।", "iPhone: Safari میں شیئر پر ٹیپ کریں، پھر ”ہوم اسکرین میں شامل کریں“۔", "iPhone: kwenye Safari, gusa Shiriki, kisha “Ongeza kwenye Skrini ya Mwanzo”.", "iPhone: у Safari торкніться «Поділитися», потім «На початковий екран»."],
+  installAndroid: ["Android: open the browser menu (⋮), then “Install app” or “Add to Home screen”.", "Android: abre el menú del navegador (⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio».", "Android：打开浏览器菜单 (⋮)，选择“安装应用”或“添加到主屏幕”。", "Android: ब्राउज़र मेन्यू (⋮) खोलें, फिर “ऐप इंस्टॉल करें” या “होम स्क्रीन में जोड़ें” चुनें।", "Android: افتح قائمة المتصفح (⋮) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "Android : ouvrez le menu du navigateur (⋮), puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».", "Android: abra o menu do navegador (⋮) e escolha “Instalar app” ou “Adicionar à tela inicial”.", "Android: откройте меню браузера (⋮), затем «Установить приложение» или «Добавить на главный экран».", "Android: ব্রাউজারের মেনু (⋮) খুলুন, তারপর “অ্যাপ ইনস্টল করুন” বা “হোম স্ক্রিনে যোগ করুন”।", "Android: براؤزر کا مینو (⋮) کھولیں، پھر ”ایپ انسٹال کریں“ یا ”ہوم اسکرین میں شامل کریں“۔", "Android: fungua menyu ya kivinjari (⋮), kisha “Sakinisha programu” au “Ongeza kwenye Skrini ya kwanza”.", "Android: відкрийте меню браузера (⋮), потім «Встановити застосунок» або «Додати на головний екран»."],
   textSize:  ["Text size", "Tamaño del texto", "文字大小", "अक्षरों का आकार", "حجم النص", "Taille du texte", "Tamanho do texto", "Размер текста", "লেখার আকার", "متن کا سائز", "Ukubwa wa maandishi", "Розмір тексту"],
   speed:     ["Speech speed", "Velocidad de la voz", "语速", "बोलने की गति", "سرعة الصوت", "Vitesse de la voix", "Velocidade da voz", "Скорость речи", "কথার গতি", "بولنے کی رفتار", "Kasi ya sauti", "Швидкість мовлення"],
   autoSpeak: ["Speak when tapped", "Hablar al tocar", "点击时朗读", "दबाने पर बोलें", "النطق عند الضغط", "Parler au toucher", "Falar ao tocar", "Озвучивать при нажатии", "চাপ দিলে বলুন", "دبانے پر بولیں", "Sema unapogusa", "Озвучувати при натисканні"],
@@ -1086,7 +1106,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
   const NATIVE_DIGITS = { ar: "arab", hi: "deva", bn: "beng", ur: "arabext" };
 
   /* ---------- state ---------- */
-  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true, country: "" };
+  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true, country: "", noInstall: false };
   let msg = [];                 // the message being built
   let cur = null;               // item open in the detail sheet
   let shown = [];               // items in the full-screen view
@@ -1107,6 +1127,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
       if ([0, 1, 2].includes(saved.size)) state.size = saved.size;
       if ([0.7, 0.9, 1.1].includes(saved.rate)) state.rate = saved.rate;
       if (typeof saved.auto === "boolean") state.auto = saved.auto;
+      if (saved.noInstall === true) state.noInstall = true;
       state.country = typeof saved.country === "string" && (saved.country === "" || saved.country in EMERGENCY) ? saved.country : guessCountry();
     } else {
       const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
@@ -1724,6 +1745,18 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     renderStrip();
   }
 
+  /* ---------- install on the phone, from the web address ---------- */
+  let installEvt = null;
+  const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function showInstall() {
+    const web = /^https?:$/.test(location.protocol);
+    $("install-bar").hidden = !web || installed() || state.noInstall || !(installEvt || isIos);
+    $("about-install").hidden = !web || installed();
+  }
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; showInstall(); });
+  window.addEventListener("appinstalled", () => { installEvt = null; state.noInstall = true; save(); showInstall(); });
+
   function init() {
     load();
     applyTheme();
@@ -1735,6 +1768,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     $("btn-swap").innerHTML = icon("_swap");
     $("d-close").innerHTML = icon("_close");
     $("about-close").innerHTML = icon("_close");
+    $("install-x").innerHTML = icon("_close");
 
     ["sel-me", "sel-them"].forEach(id => {
       const sel = $(id);
@@ -1760,6 +1794,12 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     }
     $("btn-about").addEventListener("click", () => $("about").showModal());
     $("about-close").addEventListener("click", () => $("about").close());
+    $("install-btn").addEventListener("click", () => {
+      if (installEvt) { installEvt.prompt(); installEvt = null; showInstall(); return; }
+      $("about").showModal();                      // iPhone has no install prompt: show the steps
+      $("about-install").scrollIntoView({ block: "center" });
+    });
+    $("install-x").addEventListener("click", () => { state.noInstall = true; save(); showInstall(); });
     $("btn-print").addEventListener("click", () => $("printdlg").showModal());
     $("print-close").addEventListener("click", () => $("printdlg").close());
     $("print-this").addEventListener("click", () => doPrint(printItems(state.cat).length ? [state.cat] : ALL_PRINT));
@@ -1807,6 +1847,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     $("strip-clear").addEventListener("click", () => { msg = []; renderStrip(); hush(); });
 
     applyLang();
+    showInstall();
 
     // index.html#print lays out every category for printing straight away
     if (location.hash === "#print") buildPrint(ALL_PRINT);

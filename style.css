@@ -406,3 +406,10 @@ html[data-size="2"] { font-size: 128%; }
 .sos-m .pic { width: 28px; height: 28px; flex: none; }
 .sos-m span { flex: 1; text-align: start; line-height: 1.25; }
 .sos-m strong { font-size: 1.15rem; white-space: nowrap; }
+
+/* ---------- install on the phone ---------- */
+.install-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; }
+.install-bar[hidden] { display: none; }
+.install-bar .abtn { flex: 1; min-width: 0; }
+#about-install p { font-size: .98rem; margin-bottom: 8px; }
+@media print { .install-bar { display: none; } }

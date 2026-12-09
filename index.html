@@ -38,6 +38,11 @@
   <nav class="cats" id="cats" aria-label="Categories"></nav>
 </header>
 
+<div class="install-bar" id="install-bar" hidden>
+  <button type="button" class="abtn primary" id="install-btn"><span class="abtn-ic" data-ic="_plus"></span><span data-ui="install"></span></button>
+  <button type="button" class="ibtn" id="install-x" data-ui-label="close"></button>
+</div>
+
 <main id="main" tabindex="-1"></main>
 
 <section class="strip" id="strip" aria-label="Message">
@@ -82,6 +87,11 @@
   <h2 id="about-h">Point to Talk</h2>
   <p class="about-warn" data-ui="disclaimer"></p>
   <div id="settings"></div>
+  <div id="about-install">
+    <h3 class="set-h" data-ui="install"></h3>
+    <p data-ui="installIos"></p>
+    <p data-ui="installAndroid"></p>
+  </div>
   <p data-ui="privacy"></p>
   <p data-ui="review"></p>
   <div id="about-support" hidden>

@@ -22,7 +22,7 @@ All nine categories make nine pages. Pick the two languages before you print.
 There are two ways, depending on whether the app is on a web address.
 
 - **Send one file.** `dist/point-to-talk.html` is the whole app in a single file (about 90 KB). Send it to the phone any way you like (cable, Bluetooth, a message to yourself) and open it in the phone's browser. Rebuild it after changes with `node build.js`. Android browsers open such files directly; on an iPhone, local files open in a preview that may not run the app, so the web-address route below is the reliable one there.
-- **Install from the web address.** Open <https://fredoindawrx.github.io/point-to-talk/> on the phone and choose "Add to Home Screen" / "Install" in the browser menu. After the first visit the app keeps its own copy and opens with no signal.
+- **Install from the web address.** Open <https://fredoindawrx.github.io/point-to-talk/> on the phone. On Android, tap the **Install app** button at the top. On iPhone, open it in Safari, tap Share, then "Add to Home Screen" (the same steps are in the About panel). After the first visit the app keeps its own copy and opens with no signal.
 
 ## What is in it
 

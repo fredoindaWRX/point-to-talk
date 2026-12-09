@@ -9,7 +9,7 @@
   const NATIVE_DIGITS = { ar: "arab", hi: "deva", bn: "beng", ur: "arabext" };
 
   /* ---------- state ---------- */
-  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true, country: "" };
+  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true, country: "", noInstall: false };
   let msg = [];                 // the message being built
   let cur = null;               // item open in the detail sheet
   let shown = [];               // items in the full-screen view
@@ -30,6 +30,7 @@
       if ([0, 1, 2].includes(saved.size)) state.size = saved.size;
       if ([0.7, 0.9, 1.1].includes(saved.rate)) state.rate = saved.rate;
       if (typeof saved.auto === "boolean") state.auto = saved.auto;
+      if (saved.noInstall === true) state.noInstall = true;
       state.country = typeof saved.country === "string" && (saved.country === "" || saved.country in EMERGENCY) ? saved.country : guessCountry();
     } else {
       const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
@@ -647,6 +648,18 @@
     renderStrip();
   }
 
+  /* ---------- install on the phone, from the web address ---------- */
+  let installEvt = null;
+  const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function showInstall() {
+    const web = /^https?:$/.test(location.protocol);
+    $("install-bar").hidden = !web || installed() || state.noInstall || !(installEvt || isIos);
+    $("about-install").hidden = !web || installed();
+  }
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; showInstall(); });
+  window.addEventListener("appinstalled", () => { installEvt = null; state.noInstall = true; save(); showInstall(); });
+
   function init() {
     load();
     applyTheme();
@@ -658,6 +671,7 @@
     $("btn-swap").innerHTML = icon("_swap");
     $("d-close").innerHTML = icon("_close");
     $("about-close").innerHTML = icon("_close");
+    $("install-x").innerHTML = icon("_close");
 
     ["sel-me", "sel-them"].forEach(id => {
       const sel = $(id);
@@ -683,6 +697,12 @@
     }
     $("btn-about").addEventListener("click", () => $("about").showModal());
     $("about-close").addEventListener("click", () => $("about").close());
+    $("install-btn").addEventListener("click", () => {
+      if (installEvt) { installEvt.prompt(); installEvt = null; showInstall(); return; }
+      $("about").showModal();                      // iPhone has no install prompt: show the steps
+      $("about-install").scrollIntoView({ block: "center" });
+    });
+    $("install-x").addEventListener("click", () => { state.noInstall = true; save(); showInstall(); });
     $("btn-print").addEventListener("click", () => $("printdlg").showModal());
     $("print-close").addEventListener("click", () => $("printdlg").close());
     $("print-this").addEventListener("click", () => doPrint(printItems(state.cat).length ? [state.cat] : ALL_PRINT));
@@ -730,6 +750,7 @@
     $("strip-clear").addEventListener("click", () => { msg = []; renderStrip(); hush(); });
 
     applyLang();
+    showInstall();
 
     // index.html#print lays out every category for printing straight away
     if (location.hash === "#print") buildPrint(ALL_PRINT);
