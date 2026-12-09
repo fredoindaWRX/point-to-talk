@@ -26,14 +26,18 @@ There are two ways, depending on whether the app is on a web address.
 
 ## What is in it
 
-- **Picture tiles** grouped by need: urgent help, health, basics, getting around, people and feelings, and small words for building a message.
+- **79 picture tiles** grouped by need: urgent help, health, basics (including baby care and a place to sleep), getting around, people and feelings, and small words for building a message.
+- **Search**: type a word in either language to find its picture.
+- **Write**: type your own text (a name, an address) and show it full screen or add it to the message.
 - **Message strip**: tap the `+` on several tiles ("I need" + "Doctor" + "Child"), then speak it, show it or clear it.
 - **Body map**: tap where it hurts, front or back.
+- **Pain scale**: 0 to 10, with faces.
 - **Numbers and time**: a number pad, a clock, yesterday / today / tomorrow, weekdays and a date picker.
 - **Show**: a full-screen, black-and-white, very large view to hold up to someone.
 - **Favourites**: open a tile and tap the star.
 - **Printable cards**: every category as a page of cards.
 - **12 languages** on each side: English, Spanish, Mandarin Chinese, Hindi, Arabic, French, Portuguese, Russian, Bengali, Urdu, Swahili, Ukrainian. Arabic and Urdu lay out right to left.
+- **Settings** (in the about panel): text size, speech speed, and whether a tile speaks when tapped.
 - Light and dark themes, large touch targets, keyboard and screen-reader support.
 
 ## Privacy

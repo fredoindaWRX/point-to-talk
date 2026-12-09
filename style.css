@@ -53,7 +53,7 @@ body {
   flex-direction: column;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.45 "Segoe UI", system-ui, -apple-system, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari",
+  font: 1rem/1.45 "Segoe UI", system-ui, -apple-system, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari",
     "Noto Sans Bengali", "Noto Sans Arabic", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Roboto, Arial, sans-serif;
 }
 [lang="ur"] { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Segoe UI", "Noto Sans Arabic", Arial, sans-serif; }
@@ -262,6 +262,9 @@ dialog::backdrop { background: rgba(8, 10, 12, .62); }
 #about h2 { margin: 4px 0 14px; font-size: 1.4rem; }
 #about p { text-align: start; margin-bottom: 12px; font-size: 1.05rem; }
 #about .about-warn { border: 2px solid var(--red); border-radius: 12px; padding: 12px 14px; font-weight: 700; }
+#about-support { margin: 4px 0 14px; }
+a.abtn { text-decoration: none; color: var(--ink); }
+a.abtn.primary { color: var(--on-accent); }
 #about .about-small { color: var(--ink-2); font-size: .9rem; text-align: center; margin: 4px 0 0; }
 
 /* ---------- show this to someone ---------- */
@@ -345,3 +348,40 @@ dialog::backdrop { background: rgba(8, 10, 12, .62); }
   .pfigs .bodyfig { width: 34mm; max-width: none; height: auto; }
   .pfoot { margin-top: 4mm; font-size: 8pt; color: #333; }
 }
+
+/* ---------- text size ---------- */
+html[data-size="1"] { font-size: 112.5%; }
+html[data-size="2"] { font-size: 128%; }
+
+/* ---------- search and write ---------- */
+.field {
+  display: block; width: 100%; height: 54px; padding: 0 14px; margin-bottom: 14px;
+  border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; font-family: inherit; font-size: 1.15rem;
+}
+.field.area { height: auto; padding: 12px 14px; resize: vertical; line-height: 1.4; font-size: 1.3rem; margin-bottom: 0; }
+
+/* ---------- pain scale ---------- */
+.painbox { margin-top: 22px; }
+.painrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 560px; }
+@media (min-width: 720px) { .painrow { grid-template-columns: repeat(11, 1fr); max-width: none; } }
+.painbtn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 6px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-weight: 700; font-size: 1.05rem;
+}
+.painbtn:hover { background: var(--surface-2); }
+.painbtn .pic { width: 32px; height: 32px; }
+
+/* ---------- settings ---------- */
+.set-h { margin: 6px 0 4px; font-size: 1.1rem; text-align: start; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; text-align: start; flex-wrap: wrap; }
+.set-l { font-weight: 600; }
+.seg { display: flex; gap: 6px; }
+.seg button {
+  min-width: 56px; height: 48px; padding: 0 8px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--surface); font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.seg button .pic { width: 26px; height: 26px; }
+.seg .sz0 { font-size: 1rem; } .seg .sz1 { font-size: 1.3rem; } .seg .sz2 { font-size: 1.65rem; }
+#settings { border-block: 1px solid var(--line); padding: 4px 0 8px; margin-bottom: 14px; }
+.c-search { --cc: var(--c-numbers); } .c-write { --cc: var(--c-words); }

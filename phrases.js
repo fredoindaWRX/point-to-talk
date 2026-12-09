@@ -5,6 +5,9 @@
    Translations should be reviewed by native speakers before real-world reliance. */
 "use strict";
 
+/* Donation page. Leave empty to hide the button; set an https address to show it in the about panel. */
+const DONATE_URL = "";
+
 const LANGS = [
   { code: "en", name: "English",    tag: "en-US", dir: "ltr" },
   { code: "es", name: "Español",    tag: "es-ES", dir: "ltr" },
@@ -93,7 +96,29 @@ const T = {
   howmuch:   ["How much?", "¿Cuánto cuesta?", "多少钱？", "कितना?", "بكم؟", "Combien ?", "Quanto custa?", "Сколько стоит?", "কত?", "کتنا؟", "Bei gani?", "Скільки коштує?"],
   little:    ["A little", "Un poco", "一点", "थोड़ा", "قليلاً", "Un peu", "Um pouco", "Немного", "একটু", "تھوڑا", "Kidogo", "Трохи"],
   lot:       ["A lot", "Mucho", "很多", "बहुत", "كثيراً", "Beaucoup", "Muito", "Много", "অনেক", "بہت", "Sana", "Багато"],
-  now:       ["Now", "Ahora", "现在", "अभी", "الآن", "Maintenant", "Agora", "Сейчас", "এখন", "ابھی", "Sasa", "Зараз"]
+  now:       ["Now", "Ahora", "现在", "अभी", "الآن", "Maintenant", "Agora", "Сейчас", "এখন", "ابھی", "Sasa", "Зараз"],
+  // added: health
+  vomit:     ["Vomiting", "Vómitos", "呕吐", "उल्टी", "قيء", "Vomissements", "Vômito", "Рвота", "বমি", "قے", "Kutapika", "Блювання"],
+  diarrhea:  ["Diarrhea", "Diarrea", "腹泻", "दस्त", "إسهال", "Diarrhée", "Diarreia", "Диарея", "ডায়রিয়া", "اسہال", "Kuhara", "Діарея"],
+  cough:     ["Cough", "Tos", "咳嗽", "खाँसी", "سعال", "Toux", "Tosse", "Кашель", "কাশি", "کھانسی", "Kikohozi", "Кашель"],
+  dizzy:     ["I feel dizzy", "Tengo mareos", "我头晕", "मुझे चक्कर आ रहा है", "أشعر بدوار", "J'ai des vertiges", "Estou com tontura", "У меня кружится голова", "আমার মাথা ঘুরছে", "مجھے چکر آ رہا ہے", "Nahisi kizunguzungu", "У мене паморочиться голова"],
+  injury:    ["Injury", "Herida", "受伤", "चोट", "إصابة", "Blessure", "Ferimento", "Травма", "আঘাত", "چوٹ", "Jeraha", "Травма"],
+  heart:     ["Heart", "Corazón", "心脏", "दिल", "القلب", "Cœur", "Coração", "Сердце", "হার্ট", "دل", "Moyo", "Серце"],
+  pharmacy:  ["Pharmacy", "Farmacia", "药店", "दवा की दुकान", "صيدلية", "Pharmacie", "Farmácia", "Аптека", "ফার্মেসি", "فارمیسی", "Duka la dawa", "Аптека"],
+  // added: basics
+  baby:      ["Baby", "Bebé", "婴儿", "शिशु", "رضيع", "Bébé", "Bebê", "Младенец", "ছোট শিশু", "شیر خوار بچہ", "Mtoto mchanga", "Немовля"],
+  milk:      ["Milk", "Leche", "牛奶", "दूध", "حليب", "Lait", "Leite", "Молоко", "দুধ", "دودھ", "Maziwa", "Молоко"],
+  diaper:    ["Diapers", "Pañales", "尿布", "डायपर", "حفاضات", "Couches", "Fraldas", "Подгузники", "ডায়াপার", "ڈائپر", "Nepi", "Підгузки"],
+  blanket:   ["Blanket", "Manta", "毯子", "कंबल", "بطانية", "Couverture", "Cobertor", "Одеяло", "কম্বল", "کمبل", "Blanketi", "Ковдра"],
+  shelter:   ["A place to sleep", "Un lugar para dormir", "睡觉的地方", "सोने की जगह", "مكان للنوم", "Un endroit pour dormir", "Um lugar para dormir", "Место для ночлега", "ঘুমানোর জায়গা", "سونے کی جگہ", "Mahali pa kulala", "Місце для ночівлі"],
+  // added: getting around
+  airport:   ["Airport", "Aeropuerto", "机场", "हवाई अड्डा", "مطار", "Aéroport", "Aeroporto", "Аэропорт", "বিমানবন্দর", "ہوائی اڈہ", "Uwanja wa ndege", "Аеропорт"],
+  hotel:     ["Hotel", "Hotel", "酒店", "होटल", "فندق", "Hôtel", "Hotel", "Гостиница", "হোটেল", "ہوٹل", "Hoteli", "Готель"],
+  embassy:   ["Embassy", "Embajada", "大使馆", "दूतावास", "سفارة", "Ambassade", "Embaixada", "Посольство", "দূতাবাস", "سفارت خانہ", "Ubalozi", "Посольство"],
+  // added: people and words
+  mother:    ["Mother", "Madre", "母亲", "माँ", "الأم", "Mère", "Mãe", "Мать", "মা", "ماں", "Mama", "Мати"],
+  father:    ["Father", "Padre", "父亲", "पिता", "الأب", "Père", "Pai", "Отец", "বাবা", "باپ", "Baba", "Батько"],
+  what:      ["What?", "¿Qué?", "什么？", "क्या?", "ماذا؟", "Quoi ?", "O quê?", "Что?", "কী?", "کیا؟", "Nini?", "Що?"]
 };
 
 /* Body parts for the "where it hurts" map */
@@ -139,6 +164,14 @@ const UI = {
   print:     ["Print", "Imprimir", "打印", "प्रिंट करें", "طباعة", "Imprimer", "Imprimir", "Печать", "প্রিন্ট করুন", "پرنٹ کریں", "Chapisha", "Друк"],
   printThis: ["This category", "Esta categoría", "当前类别", "यह श्रेणी", "هذه الفئة", "Cette catégorie", "Esta categoria", "Эта категория", "এই বিভাগ", "یہ زمرہ", "Kundi hili", "Ця категорія"],
   printAll:  ["All categories", "Todas las categorías", "所有类别", "सभी श्रेणियाँ", "كل الفئات", "Toutes les catégories", "Todas as categorias", "Все категории", "সব বিভাগ", "تمام زمرے", "Makundi yote", "Усі категорії"],
+  donate:    ["Support this project", "Apoyar este proyecto", "支持这个项目", "इस प्रोजेक्ट को सहयोग दें", "ادعم هذا المشروع", "Soutenir ce projet", "Apoiar este projeto", "Поддержать проект", "এই প্রকল্পকে সহায়তা করুন", "اس منصوبے کی مدد کریں", "Saidia mradi huu", "Підтримати проєкт"],
+  free:      ["This app is free. Donations are optional.", "Esta aplicación es gratuita. Las donaciones son opcionales.", "此应用免费。捐助完全自愿。", "यह ऐप मुफ़्त है। दान देना वैकल्पिक है।", "هذا التطبيق مجاني. التبرعات اختيارية.", "Cette application est gratuite. Les dons sont facultatifs.", "Este aplicativo é gratuito. As doações são opcionais.", "Это приложение бесплатное. Пожертвования добровольны.", "এই অ্যাপটি বিনামূল্যের। অনুদান ঐচ্ছিক।", "یہ ایپ مفت ہے۔ عطیات اختیاری ہیں۔", "Programu hii ni ya bure. Michango ni ya hiari.", "Цей застосунок безкоштовний. Пожертви добровільні."],
+  search:    ["Search", "Buscar", "搜索", "खोजें", "بحث", "Rechercher", "Buscar", "Поиск", "খুঁজুন", "تلاش", "Tafuta", "Пошук"],
+  write:     ["Write", "Escribir", "书写", "लिखें", "كتابة", "Écrire", "Escrever", "Написать", "লিখুন", "لکھیں", "Andika", "Написати"],
+  settings:  ["Settings", "Ajustes", "设置", "सेटिंग", "الإعدادات", "Réglages", "Ajustes", "Настройки", "সেটিংস", "ترتیبات", "Mipangilio", "Налаштування"],
+  textSize:  ["Text size", "Tamaño del texto", "文字大小", "अक्षरों का आकार", "حجم النص", "Taille du texte", "Tamanho do texto", "Размер текста", "লেখার আকার", "متن کا سائز", "Ukubwa wa maandishi", "Розмір тексту"],
+  speed:     ["Speech speed", "Velocidad de la voz", "语速", "बोलने की गति", "سرعة الصوت", "Vitesse de la voix", "Velocidade da voz", "Скорость речи", "কথার গতি", "بولنے کی رفتار", "Kasi ya sauti", "Швидкість мовлення"],
+  autoSpeak: ["Speak when tapped", "Hablar al tocar", "点击时朗读", "दबाने पर बोलें", "النطق عند الضغط", "Parler au toucher", "Falar ao tocar", "Озвучивать при нажатии", "চাপ দিলে বলুন", "دبانے پر بولیں", "Sema unapogusa", "Озвучувати при натисканні"],
   fullscreen: ["Full screen", "Pantalla completa", "全屏", "पूरी स्क्रीन", "ملء الشاشة", "Plein écran", "Tela cheia", "Во весь экран", "পূর্ণ পর্দা", "پوری اسکرین", "Skrini nzima", "На весь екран"],
   hint:      ["Tap pictures to build a message", "Toca imágenes para crear un mensaje", "点击图片组成句子", "संदेश बनाने के लिए चित्र दबाएँ", "اضغط على الصور لتكوين رسالة", "Touchez les images pour composer un message", "Toque nas imagens para criar uma mensagem", "Нажимайте на картинки, чтобы составить сообщение", "বার্তা তৈরি করতে ছবিতে চাপ দিন", "پیغام بنانے کے لیے تصویریں دبائیں", "Gusa picha ili kuunda ujumbe", "Натискайте на картинки, щоб скласти повідомлення"],
   tapHurts:  ["Tap where it hurts", "Toca donde duele", "点击疼痛的部位", "जहाँ दर्द है वहाँ दबाएँ", "اضغط على مكان الألم", "Touchez là où ça fait mal", "Toque onde dói", "Нажмите там, где болит", "যেখানে ব্যথা সেখানে চাপ দিন", "جہاں درد ہے وہاں دبائیں", "Gusa mahali panapouma", "Натисніть там, де болить"],
@@ -190,13 +223,15 @@ const UI = {
 
 /* Which tiles appear under which heading */
 const CATS = [
+  { id: "search",  icon: "_search",  tiles: [] },
   { id: "urgent",  icon: "danger",   tiles: ["help", "pain", "doctor", "hospital", "ambulance", "police", "lost", "danger", "fire"] },
-  { id: "health",  icon: "medicine", tiles: ["hurts", "medicine", "allergy", "fever", "sick", "breathe", "bleeding", "pregnant", "diabetes"] },
+  { id: "health",  icon: "medicine", tiles: ["hurts", "medicine", "pharmacy", "allergy", "fever", "sick", "vomit", "diarrhea", "cough", "dizzy", "breathe", "heart", "bleeding", "injury", "pregnant", "diabetes"] },
   { id: "body",    icon: "hurts",    tiles: [] },
-  { id: "basics",  icon: "water",    tiles: ["water", "food", "toilet", "sleep", "cold", "hot", "shower", "clothes", "money", "home"] },
-  { id: "travel",  icon: "bus",      tiles: ["where", "bus", "train", "taxi", "ticket", "address", "phone", "charge", "internet", "passport"] },
-  { id: "people",  icon: "family",   tiles: ["yes", "no", "please", "thanks", "hello", "sorry", "family", "child", "interpreter", "afraid", "sad", "fine", "nounderstand", "slowly", "wait"] },
-  { id: "words",   icon: "need",     tiles: ["need", "have", "nothave", "where", "when", "howmuch", "little", "lot", "now", "yes", "no"] },
+  { id: "basics",  icon: "water",    tiles: ["water", "food", "toilet", "sleep", "shelter", "blanket", "cold", "hot", "shower", "clothes", "baby", "milk", "diaper", "money", "home"] },
+  { id: "travel",  icon: "bus",      tiles: ["where", "bus", "train", "taxi", "airport", "hotel", "embassy", "ticket", "address", "phone", "charge", "internet", "passport"] },
+  { id: "people",  icon: "family",   tiles: ["yes", "no", "please", "thanks", "hello", "sorry", "family", "child", "mother", "father", "interpreter", "afraid", "sad", "fine", "nounderstand", "slowly", "wait"] },
+  { id: "words",   icon: "need",     tiles: ["need", "have", "nothave", "where", "what", "when", "howmuch", "little", "lot", "now", "yes", "no"] },
+  { id: "write",   icon: "_pencil",  tiles: [] },
   { id: "numbers", icon: "_numbers", tiles: [] },
   { id: "time",    icon: "_clock",   tiles: [] },
   { id: "fav",     icon: "_star",    tiles: [] }

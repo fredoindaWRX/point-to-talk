@@ -120,7 +120,29 @@ const ICONS = {
   lot: `<rect class="d" x="8" y="42" width="18" height="16" rx="2"/><rect class="f" x="36" y="8" width="18" height="50" rx="2"/>`,
   now: clockFace(32, 30, 22, 12, 0, "a") + `<path class="a k" d="M32 64v-8M27 59l5-5 5 5"/>`,
 
+  /* added */
+  vomit: `<circle cx="32" cy="24" r="20"/><path d="M21 18l6 4-6 4M43 18l-6 4 6 4"/><ellipse cx="32" cy="35" rx="6" ry="5"/><path class="g k" d="M32 42v14M22 60h20"/>`,
+  diarrhea: `<rect x="6" y="6" width="14" height="26" rx="3"/><path d="M20 30h32c0 12-8 18-18 18H24z"/><path d="M26 48v10h16V48M16 30h38"/><path class="a k" d="M56 2l-7 9h8l-6 9"/>`,
+  cough: `<circle cx="22" cy="32" r="18"/><path d="M12 26h6M24 26h6"/><ellipse cx="30" cy="40" rx="5" ry="4"/><path class="a k" d="M46 40h14M44 30l13-7M44 50l13 7"/>`,
+  dizzy: `<circle cx="32" cy="40" r="20"/><path d="M21 33l7 7M28 33l-7 7M36 33l7 7M43 33l-7 7M24 52c3-3 5 3 8 0s5 3 8 0"/><path class="a" d="M12 12c8-9 32-9 40 0M19 6l-7 6 9 3"/>`,
+  injury: `<g transform="rotate(-32 32 32)"><rect x="4" y="21" width="56" height="22" rx="11"/><rect class="wf" x="23" y="21" width="18" height="22"/><circle class="f" cx="12" cy="28" r="1.500"/><circle class="f" cx="12" cy="36" r="1.500"/><circle class="f" cx="52" cy="28" r="1.500"/><circle class="f" cx="52" cy="36" r="1.500"/></g><path class="af" d="M52 42c3.500 5 5 7 5 10a5 5 0 0 1-10 0c0-3 1.500-5 5-10z"/>`,
+  heart: `<path class="af" d="M32 56S7 40 7 23a12.500 12.500 0 0 1 25-4 12.500 12.500 0 0 1 25 4c0 17-25 33-25 33z"/><path class="k" d="M2 34h15l5-10 7 20 6-15 4 5h23"/>`,
+  pharmacy: `<path class="gf" d="M22 6h18v16h16v18H40v16H22V40H6V22h16z"/><circle class="wf" cx="50" cy="50" r="10"/><path d="M43 50h14"/>`,
+  baby: `<circle cx="32" cy="34" r="22"/><path d="M32 12c-5-7 5-11 7-4"/><circle class="f" cx="23" cy="30" r="2.600"/><circle class="f" cx="41" cy="30" r="2.600"/><circle class="af" cx="32" cy="43" r="5"/><circle class="a" cx="32" cy="43" r="8.500"/>`,
+  milk: `<rect x="20" y="24" width="24" height="36" rx="6"/><path d="M23 24v-7h18v7M27 17c0-11 10-11 10 0"/><path class="thin" d="M20 36h8M20 44h8M20 52h8"/>`,
+  diaper: `<path d="M5 16h54v10c0 17-12 28-27 28S5 43 5 26z"/><path d="M5 25h11M59 25H48M15 30c2 12 8 18 17 21M49 30c-2 12-8 18-17 21"/>`,
+  blanket: `<path d="M8 20h48v34H8z"/><path d="M8 32h48M8 43h48"/><path d="M14 20v-6h36v6"/><path class="thin" d="M16 54v5M26 54v5M36 54v5M46 54v5"/>`,
+  shelter: `<path d="M4 30L32 6l28 24M10 26v34h44V26"/><path d="M18 54V40M18 49h28v5M46 49v-3a3 3 0 0 0-3-3H30v6"/><circle cx="24" cy="45" r="3"/>`,
+  airport: `<path class="f" d="M30 4c1.500-2 2.500-2 4 0l2 21 23 13v6l-23-6-1 13 7 5v4l-10-3-10 3v-4l7-5-1-13-23 6v-6l23-13z"/>`,
+  hotel: `<path d="M10 60V10h34v50M4 60h56"/><path d="M18 20h6M30 20h6M18 30h6M30 30h6M18 40h6M30 40h6M23 60V50h8v10"/><path class="wf" d="M54 6a8 8 0 1 0 6 11 6 6 0 0 1-6-11z"/>`,
+  embassy: `<path d="M32 16V3"/><path class="af" d="M32 3h14v8H32z"/><path d="M6 28L32 16l26 12zM13 28v22M26 28v22M38 28v22M51 28v22M6 50h52M2 59h60"/>`,
+  mother: `<circle cx="22" cy="12" r="7"/><path d="M22 20L10 46h24zM22 25l-11 10M22 25l11 10M17 46v14M27 46v14"/>` + fig(48, 30, 30),
+  father: fig(22, 5, 55) + fig(48, 30, 30),
+  what: `<path d="M6 8h52v36H30l-12 12V44H6z"/><g transform="translate(-16 -8) scale(1.5)">${qm(32, 20)}</g>`,
+
   /* interface */
+  _search: `<circle cx="27" cy="27" r="19"/><path class="k" d="M41 41l17 17"/>`,
+  _pencil: `<path d="M8 56l4-16L44 8l12 12-32 32zM38 14l12 12M12 40l12 12"/>`,
   _numbers: `<text class="num" x="32" y="44" text-anchor="middle" font-size="30">123</text>`,
   _clock: clockFace(32, 32, 26, 10, 10),
   _star: `<path d="M32 5l8 18 20 2-15 13 5 20-18-11-18 11 5-20L4 25l20-2z"/>`,
@@ -157,6 +179,17 @@ function numberIcon(v) {
   }
   const size = s.length <= 2 ? 46 : s.length === 3 ? 34 : Math.max(12, Math.floor(108 / s.length));
   return `<text class="num" x="32" y="${32 + size * 0.36}" text-anchor="middle" font-size="${size}">${s}</text>`;
+}
+
+/* pain scale face, 0 (none) to 10 (worst) */
+function painIcon(v) {
+  const cls = v <= 3 ? "g" : v >= 7 ? "a" : "";
+  const bend = (5 - v) * 2.2;
+  let extra = "";
+  if (v >= 6) extra += `<path d="M16 19l10 5M48 19l-10 5"/>`;
+  if (v >= 9) extra += `<path class="bf" d="M19 33c2.500 3.500 4 5.500 4 7.500a4 4 0 0 1-8 0c0-2 1.500-4 4-7.500z"/>`;
+  return `<circle class="${cls}" cx="32" cy="32" r="26"/><circle class="f" cx="23" cy="28" r="2.800"/><circle class="f" cx="41" cy="28" r="2.800"/>` +
+    `<path class="${cls} k" d="M20 45Q32 ${r1(45 + bend)} 44 45"/>${extra}`;
 }
 
 function clockIcon(h, m) { return clockFace(32, 32, 27, h, m, "a"); }

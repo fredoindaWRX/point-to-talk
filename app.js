@@ -9,7 +9,7 @@
   const NATIVE_DIGITS = { ar: "arab", hi: "deva", bn: "beng", ur: "arabext" };
 
   /* ---------- state ---------- */
-  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent" };
+  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true };
   let msg = [];                 // the message being built
   let cur = null;               // item open in the detail sheet
   let shown = [];               // items in the full-screen view
@@ -27,6 +27,9 @@
       if (["auto", "light", "dark"].includes(saved.theme)) state.theme = saved.theme;
       if (Array.isArray(saved.fav)) state.fav = saved.fav.filter(k => k in T);
       if (CATS.some(c => c.id === saved.cat)) state.cat = saved.cat;
+      if ([0, 1, 2].includes(saved.size)) state.size = saved.size;
+      if ([0.7, 0.9, 1.1].includes(saved.rate)) state.rate = saved.rate;
+      if (typeof saved.auto === "boolean") state.auto = saved.auto;
     } else {
       const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
       if (nav in LI) state.me = nav;
@@ -86,11 +89,14 @@
       case "day": return fmtDay(it.o, lang);
       case "wd": return fmtWeekday(it.d, lang);
       case "date": return fmtDate(it.iso, lang);
+      case "pain": return short ? String(it.v) : T.pain[i] + " — " + it.v + " / 10";
+      case "txt": return it.s;
     }
     return "";
   }
   function itemSpeak(it, lang) {
     if (it.t === "n") return String(it.v);
+    if (it.t === "pain") return T.pain[LI[lang]] + ", " + it.v;
     if (it.t === "body") return T.hurts[LI[lang]] + ", " + BODY[it.k][LI[lang]];
     return itemText(it, lang);
   }
@@ -102,6 +108,8 @@
       case "time": return svg(clockIcon(it.h, it.m));
       case "day": return svg(dayIcon(it.o));
       case "wd": return svg(weekdayIcon(it.d));
+      case "pain": return svg(painIcon(it.v));
+      case "txt": return icon("_pencil");
       case "date": return svg(dateIcon(Number(it.iso.slice(8, 10))));
     }
     return "";
@@ -109,6 +117,8 @@
   function catOf(it) {
     if (it.t === "p") { const c = CATS.find(c => c.tiles.includes(it.k)); return c ? c.id : "words"; }
     if (it.t === "body") return "body";
+    if (it.t === "pain") return "body";
+    if (it.t === "txt") return "words";
     if (it.t === "n") return "numbers";
     return "time";
   }
@@ -131,7 +141,7 @@
     try {
       synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.voice = v; u.lang = v.lang; u.rate = 0.9;
+      u.voice = v; u.lang = v.lang; u.rate = state.rate;
       synth.speak(u);
       return true;
     } catch (e) { return false; }
@@ -205,6 +215,8 @@
     if (cat.id === "body") return renderBody(main);
     if (cat.id === "numbers") return renderNumbers(main);
     if (cat.id === "time") return renderTime(main);
+    if (cat.id === "search") return renderSearch(main);
+    if (cat.id === "write") return renderWrite(main);
     if (cat.id === "fav") {
       if (!state.fav.length) { main.appendChild(el("p", "empty")).textContent = ui("noFav"); return; }
       main.appendChild(gridOf(state.fav.map(k => ({ t: "p", k }))));
@@ -236,6 +248,20 @@
     });
     wrap.appendChild(parts);
     main.appendChild(wrap);
+
+    // pain scale, 0 to 10
+    const painWord = T.pain[LI[state.me]];
+    const pain = el("div", "painbox");
+    setText(pain.appendChild(el("h2", "panel-h")), painWord + " · 0–10", state.me);
+    const prow = pain.appendChild(el("div", "painrow"));
+    for (let v = 0; v <= 10; v++) {
+      const b = el("button", "painbtn", svg(painIcon(v)) + "<span>" + v + "</span>");
+      b.type = "button";
+      b.setAttribute("aria-label", painWord + " " + v + " / 10");
+      b.addEventListener("click", () => openDetail({ t: "pain", v }));
+      prow.appendChild(b);
+    }
+    main.appendChild(pain);
   }
 
   function renderNumbers(main) {
@@ -335,6 +361,86 @@
     refresh();
   }
 
+  /* ---------- search, write, settings ---------- */
+  let searchQ = "";
+  function renderSearch(main) {
+    const input = el("input", "field");
+    input.type = "search";
+    input.value = searchQ;
+    input.placeholder = ui("search");
+    input.setAttribute("aria-label", ui("search"));
+    input.autocomplete = "off";
+    main.appendChild(input);
+    const holder = main.appendChild(el("div"));
+    const all = [], seen = {};
+    CATS.forEach(c => c.tiles.forEach(k => { if (!seen[k]) { seen[k] = 1; all.push({ t: "p", k }); } }));
+    Object.keys(BODY).forEach(k => all.push({ t: "body", k }));
+    function draw() {
+      const q = searchQ.trim().toLocaleLowerCase();
+      const hits = !q ? all : all.filter(it =>
+        (itemText(it, state.me, true) + " " + itemText(it, state.them, true)).toLocaleLowerCase().includes(q));
+      holder.textContent = "";
+      holder.appendChild(gridOf(hits, true));
+    }
+    input.addEventListener("input", () => { searchQ = input.value; draw(); });
+    draw();
+  }
+
+  let writeStr = "";
+  function renderWrite(main) {
+    const box = el("div", "numpad");
+    const ta = el("textarea", "field area");
+    ta.maxLength = 120;
+    ta.rows = 3;
+    ta.value = writeStr;
+    ta.placeholder = ui("write");
+    ta.setAttribute("aria-label", ui("write"));
+    ta.dir = "auto";
+    box.appendChild(ta);
+    const item = () => ({ t: "txt", s: writeStr.trim() });
+    const row = el("div", "row-btns"), btns = [];
+    btns.push(row.appendChild(actionBtn("_expand", "show", "primary", () => showItems([item()]))));
+    btns.push(row.appendChild(actionBtn("_speak", "speak", "", () => { if (!speak(item().s, state.them)) showItems([item()]); })));
+    btns.push(row.appendChild(actionBtn("_plus", "add", "", () => addToMsg(item()))));
+    const refresh = () => btns.forEach(b => { b.disabled = !writeStr.trim(); });
+    ta.addEventListener("input", () => { writeStr = ta.value; refresh(); });
+    box.appendChild(row);
+    main.appendChild(box);
+    refresh();
+  }
+
+  function settingRow(label, options, current, onPick) {
+    const row = el("div", "set-row");
+    row.appendChild(el("span", "set-l")).textContent = label;
+    const group = row.appendChild(el("div", "seg"));
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", label);
+    options.forEach(o => {
+      const b = el("button", o.cls || "", o.html || "");
+      b.type = "button";
+      if (!o.html) b.textContent = o.text;
+      if (o.label) b.setAttribute("aria-label", o.label);
+      b.setAttribute("aria-pressed", o.value === current ? "true" : "false");
+      b.addEventListener("click", () => { onPick(o.value); save(); renderSettings(); });
+      group.appendChild(b);
+    });
+    return row;
+  }
+  function renderSettings() {
+    const box = $("settings");
+    box.textContent = "";
+    box.appendChild(el("h3", "set-h")).textContent = ui("settings");
+    box.appendChild(settingRow(ui("textSize"),
+      [{ value: 0, text: "A", cls: "sz0" }, { value: 1, text: "A", cls: "sz1" }, { value: 2, text: "A", cls: "sz2" }],
+      state.size, v => { state.size = v; applyTheme(); }));
+    box.appendChild(settingRow(ui("speed"),
+      [{ value: 0.7, text: "0.7×" }, { value: 0.9, text: "0.9×" }, { value: 1.1, text: "1.1×" }],
+      state.rate, v => { state.rate = v; }));
+    box.appendChild(settingRow(ui("autoSpeak"),
+      [{ value: true, html: icon("_speak"), label: ui("autoSpeak") + " ✓" }, { value: false, html: icon("_mute"), label: ui("autoSpeak") + " ✕" }],
+      state.auto, v => { state.auto = v; }));
+  }
+
   /* ---------- message strip ---------- */
   function addToMsg(it) {
     if (msg.length >= 12) return;
@@ -370,13 +476,13 @@
     cur = it;
     $("d-pic").innerHTML = itemPic(it);
     setText($("d-them"), itemText(it, state.them), state.them);
-    setText($("d-me"), state.me === state.them ? "" : itemText(it, state.me), state.me);
+    setText($("d-me"), state.me === state.them || it.t === "txt" ? "" : itemText(it, state.me), state.me);
     const favBtn = $("d-fav");
     favBtn.hidden = it.t !== "p";
     if (it.t === "p") paintFav();
     const d = $("detail");
     if (!d.open) d.showModal();
-    const ok = speak(itemSpeak(it, state.them), state.them);
+    const ok = state.auto ? speak(itemSpeak(it, state.them), state.them) : true;
     const note = $("d-note");
     note.hidden = ok;
     if (!ok) setText(note, ui("noVoice"), state.me);
@@ -402,7 +508,7 @@
       one.appendChild(el("div", "show-pic", itemPic(it)));
       const txt = one.appendChild(el("div", "show-txt"));
       setText(txt.appendChild(el("p", "show-them")), itemText(it, state.them), state.them);
-      if (state.me !== state.them) setText(txt.appendChild(el("p", "show-me")), itemText(it, state.me), state.me);
+      if (state.me !== state.them && it.t !== "txt") setText(txt.appendChild(el("p", "show-me")), itemText(it, state.me), state.me);
       box.appendChild(one);
     });
     $("show-full").hidden = !document.fullscreenEnabled;
@@ -459,6 +565,7 @@
   function applyTheme() {
     if (state.theme === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", state.theme);
+    document.documentElement.setAttribute("data-size", String(state.size));
   }
   function applyLang() {
     document.documentElement.lang = state.me;
@@ -473,6 +580,7 @@
     $("show").setAttribute("aria-label", ui("show"));
     $("sel-me").value = state.me;
     $("sel-them").value = state.them;
+    renderSettings();
     renderCats();
     renderMain();
     renderStrip();
@@ -508,11 +616,15 @@
       state.theme = dark ? "light" : "dark";
       save(); applyTheme();
     });
+    if (typeof DONATE_URL === "string" && /^https:\/\//.test(DONATE_URL)) {
+      $("about-donate").href = DONATE_URL;
+      $("about-support").hidden = false;
+    }
     $("btn-about").addEventListener("click", () => $("about").showModal());
     $("about-close").addEventListener("click", () => $("about").close());
     $("btn-print").addEventListener("click", () => $("printdlg").showModal());
     $("print-close").addEventListener("click", () => $("printdlg").close());
-    $("print-this").addEventListener("click", () => doPrint(state.cat === "fav" && !state.fav.length ? ALL_PRINT : [state.cat]));
+    $("print-this").addEventListener("click", () => doPrint(printItems(state.cat).length ? [state.cat] : ALL_PRINT));
     $("print-all").addEventListener("click", () => doPrint(ALL_PRINT));
 
     $("d-close").addEventListener("click", () => $("detail").close());

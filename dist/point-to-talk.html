@@ -64,7 +64,7 @@ body {
   flex-direction: column;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.45 "Segoe UI", system-ui, -apple-system, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari",
+  font: 1rem/1.45 "Segoe UI", system-ui, -apple-system, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari",
     "Noto Sans Bengali", "Noto Sans Arabic", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Roboto, Arial, sans-serif;
 }
 [lang="ur"] { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Segoe UI", "Noto Sans Arabic", Arial, sans-serif; }
@@ -273,6 +273,9 @@ dialog::backdrop { background: rgba(8, 10, 12, .62); }
 #about h2 { margin: 4px 0 14px; font-size: 1.4rem; }
 #about p { text-align: start; margin-bottom: 12px; font-size: 1.05rem; }
 #about .about-warn { border: 2px solid var(--red); border-radius: 12px; padding: 12px 14px; font-weight: 700; }
+#about-support { margin: 4px 0 14px; }
+a.abtn { text-decoration: none; color: var(--ink); }
+a.abtn.primary { color: var(--on-accent); }
 #about .about-small { color: var(--ink-2); font-size: .9rem; text-align: center; margin: 4px 0 0; }
 
 /* ---------- show this to someone ---------- */
@@ -356,6 +359,43 @@ dialog::backdrop { background: rgba(8, 10, 12, .62); }
   .pfigs .bodyfig { width: 34mm; max-width: none; height: auto; }
   .pfoot { margin-top: 4mm; font-size: 8pt; color: #333; }
 }
+
+/* ---------- text size ---------- */
+html[data-size="1"] { font-size: 112.5%; }
+html[data-size="2"] { font-size: 128%; }
+
+/* ---------- search and write ---------- */
+.field {
+  display: block; width: 100%; height: 54px; padding: 0 14px; margin-bottom: 14px;
+  border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; font-family: inherit; font-size: 1.15rem;
+}
+.field.area { height: auto; padding: 12px 14px; resize: vertical; line-height: 1.4; font-size: 1.3rem; margin-bottom: 0; }
+
+/* ---------- pain scale ---------- */
+.painbox { margin-top: 22px; }
+.painrow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 560px; }
+@media (min-width: 720px) { .painrow { grid-template-columns: repeat(11, 1fr); max-width: none; } }
+.painbtn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 6px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-weight: 700; font-size: 1.05rem;
+}
+.painbtn:hover { background: var(--surface-2); }
+.painbtn .pic { width: 32px; height: 32px; }
+
+/* ---------- settings ---------- */
+.set-h { margin: 6px 0 4px; font-size: 1.1rem; text-align: start; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; text-align: start; flex-wrap: wrap; }
+.set-l { font-weight: 600; }
+.seg { display: flex; gap: 6px; }
+.seg button {
+  min-width: 56px; height: 48px; padding: 0 8px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--surface); font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.seg button .pic { width: 26px; height: 26px; }
+.seg .sz0 { font-size: 1rem; } .seg .sz1 { font-size: 1.3rem; } .seg .sz2 { font-size: 1.65rem; }
+#settings { border-block: 1px solid var(--line); padding: 4px 0 8px; margin-bottom: 14px; }
+.c-search { --cc: var(--c-numbers); } .c-write { --cc: var(--c-words); }
 </style>
 </head>
 <body>
@@ -426,8 +466,13 @@ dialog::backdrop { background: rgba(8, 10, 12, .62); }
   <button type="button" class="ibtn sheet-x" id="about-close" data-ui-label="close"></button>
   <h2 id="about-h">Point to Talk</h2>
   <p class="about-warn" data-ui="disclaimer"></p>
+  <div id="settings"></div>
   <p data-ui="privacy"></p>
   <p data-ui="review"></p>
+  <div id="about-support" hidden>
+    <p data-ui="free"></p>
+    <a class="abtn primary" id="about-donate" target="_blank" rel="noopener noreferrer"><span data-ui="donate"></span></a>
+  </div>
   <p class="about-small">xElitex</p>
 </dialog>
 
@@ -450,6 +495,9 @@ dialog::backdrop { background: rgba(8, 10, 12, .62); }
    Phrases are short, literal and avoid gendered forms where the language allows.
    Translations should be reviewed by native speakers before real-world reliance. */
 "use strict";
+
+/* Donation page. Leave empty to hide the button; set an https address to show it in the about panel. */
+const DONATE_URL = "";
 
 const LANGS = [
   { code: "en", name: "English",    tag: "en-US", dir: "ltr" },
@@ -539,7 +587,29 @@ const T = {
   howmuch:   ["How much?", "¿Cuánto cuesta?", "多少钱？", "कितना?", "بكم؟", "Combien ?", "Quanto custa?", "Сколько стоит?", "কত?", "کتنا؟", "Bei gani?", "Скільки коштує?"],
   little:    ["A little", "Un poco", "一点", "थोड़ा", "قليلاً", "Un peu", "Um pouco", "Немного", "একটু", "تھوڑا", "Kidogo", "Трохи"],
   lot:       ["A lot", "Mucho", "很多", "बहुत", "كثيراً", "Beaucoup", "Muito", "Много", "অনেক", "بہت", "Sana", "Багато"],
-  now:       ["Now", "Ahora", "现在", "अभी", "الآن", "Maintenant", "Agora", "Сейчас", "এখন", "ابھی", "Sasa", "Зараз"]
+  now:       ["Now", "Ahora", "现在", "अभी", "الآن", "Maintenant", "Agora", "Сейчас", "এখন", "ابھی", "Sasa", "Зараз"],
+  // added: health
+  vomit:     ["Vomiting", "Vómitos", "呕吐", "उल्टी", "قيء", "Vomissements", "Vômito", "Рвота", "বমি", "قے", "Kutapika", "Блювання"],
+  diarrhea:  ["Diarrhea", "Diarrea", "腹泻", "दस्त", "إسهال", "Diarrhée", "Diarreia", "Диарея", "ডায়রিয়া", "اسہال", "Kuhara", "Діарея"],
+  cough:     ["Cough", "Tos", "咳嗽", "खाँसी", "سعال", "Toux", "Tosse", "Кашель", "কাশি", "کھانسی", "Kikohozi", "Кашель"],
+  dizzy:     ["I feel dizzy", "Tengo mareos", "我头晕", "मुझे चक्कर आ रहा है", "أشعر بدوار", "J'ai des vertiges", "Estou com tontura", "У меня кружится голова", "আমার মাথা ঘুরছে", "مجھے چکر آ رہا ہے", "Nahisi kizunguzungu", "У мене паморочиться голова"],
+  injury:    ["Injury", "Herida", "受伤", "चोट", "إصابة", "Blessure", "Ferimento", "Травма", "আঘাত", "چوٹ", "Jeraha", "Травма"],
+  heart:     ["Heart", "Corazón", "心脏", "दिल", "القلب", "Cœur", "Coração", "Сердце", "হার্ট", "دل", "Moyo", "Серце"],
+  pharmacy:  ["Pharmacy", "Farmacia", "药店", "दवा की दुकान", "صيدلية", "Pharmacie", "Farmácia", "Аптека", "ফার্মেসি", "فارمیسی", "Duka la dawa", "Аптека"],
+  // added: basics
+  baby:      ["Baby", "Bebé", "婴儿", "शिशु", "رضيع", "Bébé", "Bebê", "Младенец", "ছোট শিশু", "شیر خوار بچہ", "Mtoto mchanga", "Немовля"],
+  milk:      ["Milk", "Leche", "牛奶", "दूध", "حليب", "Lait", "Leite", "Молоко", "দুধ", "دودھ", "Maziwa", "Молоко"],
+  diaper:    ["Diapers", "Pañales", "尿布", "डायपर", "حفاضات", "Couches", "Fraldas", "Подгузники", "ডায়াপার", "ڈائپر", "Nepi", "Підгузки"],
+  blanket:   ["Blanket", "Manta", "毯子", "कंबल", "بطانية", "Couverture", "Cobertor", "Одеяло", "কম্বল", "کمبل", "Blanketi", "Ковдра"],
+  shelter:   ["A place to sleep", "Un lugar para dormir", "睡觉的地方", "सोने की जगह", "مكان للنوم", "Un endroit pour dormir", "Um lugar para dormir", "Место для ночлега", "ঘুমানোর জায়গা", "سونے کی جگہ", "Mahali pa kulala", "Місце для ночівлі"],
+  // added: getting around
+  airport:   ["Airport", "Aeropuerto", "机场", "हवाई अड्डा", "مطار", "Aéroport", "Aeroporto", "Аэропорт", "বিমানবন্দর", "ہوائی اڈہ", "Uwanja wa ndege", "Аеропорт"],
+  hotel:     ["Hotel", "Hotel", "酒店", "होटल", "فندق", "Hôtel", "Hotel", "Гостиница", "হোটেল", "ہوٹل", "Hoteli", "Готель"],
+  embassy:   ["Embassy", "Embajada", "大使馆", "दूतावास", "سفارة", "Ambassade", "Embaixada", "Посольство", "দূতাবাস", "سفارت خانہ", "Ubalozi", "Посольство"],
+  // added: people and words
+  mother:    ["Mother", "Madre", "母亲", "माँ", "الأم", "Mère", "Mãe", "Мать", "মা", "ماں", "Mama", "Мати"],
+  father:    ["Father", "Padre", "父亲", "पिता", "الأب", "Père", "Pai", "Отец", "বাবা", "باپ", "Baba", "Батько"],
+  what:      ["What?", "¿Qué?", "什么？", "क्या?", "ماذا؟", "Quoi ?", "O quê?", "Что?", "কী?", "کیا؟", "Nini?", "Що?"]
 };
 
 /* Body parts for the "where it hurts" map */
@@ -585,6 +655,14 @@ const UI = {
   print:     ["Print", "Imprimir", "打印", "प्रिंट करें", "طباعة", "Imprimer", "Imprimir", "Печать", "প্রিন্ট করুন", "پرنٹ کریں", "Chapisha", "Друк"],
   printThis: ["This category", "Esta categoría", "当前类别", "यह श्रेणी", "هذه الفئة", "Cette catégorie", "Esta categoria", "Эта категория", "এই বিভাগ", "یہ زمرہ", "Kundi hili", "Ця категорія"],
   printAll:  ["All categories", "Todas las categorías", "所有类别", "सभी श्रेणियाँ", "كل الفئات", "Toutes les catégories", "Todas as categorias", "Все категории", "সব বিভাগ", "تمام زمرے", "Makundi yote", "Усі категорії"],
+  donate:    ["Support this project", "Apoyar este proyecto", "支持这个项目", "इस प्रोजेक्ट को सहयोग दें", "ادعم هذا المشروع", "Soutenir ce projet", "Apoiar este projeto", "Поддержать проект", "এই প্রকল্পকে সহায়তা করুন", "اس منصوبے کی مدد کریں", "Saidia mradi huu", "Підтримати проєкт"],
+  free:      ["This app is free. Donations are optional.", "Esta aplicación es gratuita. Las donaciones son opcionales.", "此应用免费。捐助完全自愿。", "यह ऐप मुफ़्त है। दान देना वैकल्पिक है।", "هذا التطبيق مجاني. التبرعات اختيارية.", "Cette application est gratuite. Les dons sont facultatifs.", "Este aplicativo é gratuito. As doações são opcionais.", "Это приложение бесплатное. Пожертвования добровольны.", "এই অ্যাপটি বিনামূল্যের। অনুদান ঐচ্ছিক।", "یہ ایپ مفت ہے۔ عطیات اختیاری ہیں۔", "Programu hii ni ya bure. Michango ni ya hiari.", "Цей застосунок безкоштовний. Пожертви добровільні."],
+  search:    ["Search", "Buscar", "搜索", "खोजें", "بحث", "Rechercher", "Buscar", "Поиск", "খুঁজুন", "تلاش", "Tafuta", "Пошук"],
+  write:     ["Write", "Escribir", "书写", "लिखें", "كتابة", "Écrire", "Escrever", "Написать", "লিখুন", "لکھیں", "Andika", "Написати"],
+  settings:  ["Settings", "Ajustes", "设置", "सेटिंग", "الإعدادات", "Réglages", "Ajustes", "Настройки", "সেটিংস", "ترتیبات", "Mipangilio", "Налаштування"],
+  textSize:  ["Text size", "Tamaño del texto", "文字大小", "अक्षरों का आकार", "حجم النص", "Taille du texte", "Tamanho do texto", "Размер текста", "লেখার আকার", "متن کا سائز", "Ukubwa wa maandishi", "Розмір тексту"],
+  speed:     ["Speech speed", "Velocidad de la voz", "语速", "बोलने की गति", "سرعة الصوت", "Vitesse de la voix", "Velocidade da voz", "Скорость речи", "কথার গতি", "بولنے کی رفتار", "Kasi ya sauti", "Швидкість мовлення"],
+  autoSpeak: ["Speak when tapped", "Hablar al tocar", "点击时朗读", "दबाने पर बोलें", "النطق عند الضغط", "Parler au toucher", "Falar ao tocar", "Озвучивать при нажатии", "চাপ দিলে বলুন", "دبانے پر بولیں", "Sema unapogusa", "Озвучувати при натисканні"],
   fullscreen: ["Full screen", "Pantalla completa", "全屏", "पूरी स्क्रीन", "ملء الشاشة", "Plein écran", "Tela cheia", "Во весь экран", "পূর্ণ পর্দা", "پوری اسکرین", "Skrini nzima", "На весь екран"],
   hint:      ["Tap pictures to build a message", "Toca imágenes para crear un mensaje", "点击图片组成句子", "संदेश बनाने के लिए चित्र दबाएँ", "اضغط على الصور لتكوين رسالة", "Touchez les images pour composer un message", "Toque nas imagens para criar uma mensagem", "Нажимайте на картинки, чтобы составить сообщение", "বার্তা তৈরি করতে ছবিতে চাপ দিন", "پیغام بنانے کے لیے تصویریں دبائیں", "Gusa picha ili kuunda ujumbe", "Натискайте на картинки, щоб скласти повідомлення"],
   tapHurts:  ["Tap where it hurts", "Toca donde duele", "点击疼痛的部位", "जहाँ दर्द है वहाँ दबाएँ", "اضغط على مكان الألم", "Touchez là où ça fait mal", "Toque onde dói", "Нажмите там, где болит", "যেখানে ব্যথা সেখানে চাপ দিন", "جہاں درد ہے وہاں دبائیں", "Gusa mahali panapouma", "Натисніть там, де болить"],
@@ -636,13 +714,15 @@ const UI = {
 
 /* Which tiles appear under which heading */
 const CATS = [
+  { id: "search",  icon: "_search",  tiles: [] },
   { id: "urgent",  icon: "danger",   tiles: ["help", "pain", "doctor", "hospital", "ambulance", "police", "lost", "danger", "fire"] },
-  { id: "health",  icon: "medicine", tiles: ["hurts", "medicine", "allergy", "fever", "sick", "breathe", "bleeding", "pregnant", "diabetes"] },
+  { id: "health",  icon: "medicine", tiles: ["hurts", "medicine", "pharmacy", "allergy", "fever", "sick", "vomit", "diarrhea", "cough", "dizzy", "breathe", "heart", "bleeding", "injury", "pregnant", "diabetes"] },
   { id: "body",    icon: "hurts",    tiles: [] },
-  { id: "basics",  icon: "water",    tiles: ["water", "food", "toilet", "sleep", "cold", "hot", "shower", "clothes", "money", "home"] },
-  { id: "travel",  icon: "bus",      tiles: ["where", "bus", "train", "taxi", "ticket", "address", "phone", "charge", "internet", "passport"] },
-  { id: "people",  icon: "family",   tiles: ["yes", "no", "please", "thanks", "hello", "sorry", "family", "child", "interpreter", "afraid", "sad", "fine", "nounderstand", "slowly", "wait"] },
-  { id: "words",   icon: "need",     tiles: ["need", "have", "nothave", "where", "when", "howmuch", "little", "lot", "now", "yes", "no"] },
+  { id: "basics",  icon: "water",    tiles: ["water", "food", "toilet", "sleep", "shelter", "blanket", "cold", "hot", "shower", "clothes", "baby", "milk", "diaper", "money", "home"] },
+  { id: "travel",  icon: "bus",      tiles: ["where", "bus", "train", "taxi", "airport", "hotel", "embassy", "ticket", "address", "phone", "charge", "internet", "passport"] },
+  { id: "people",  icon: "family",   tiles: ["yes", "no", "please", "thanks", "hello", "sorry", "family", "child", "mother", "father", "interpreter", "afraid", "sad", "fine", "nounderstand", "slowly", "wait"] },
+  { id: "words",   icon: "need",     tiles: ["need", "have", "nothave", "where", "what", "when", "howmuch", "little", "lot", "now", "yes", "no"] },
+  { id: "write",   icon: "_pencil",  tiles: [] },
   { id: "numbers", icon: "_numbers", tiles: [] },
   { id: "time",    icon: "_clock",   tiles: [] },
   { id: "fav",     icon: "_star",    tiles: [] }
@@ -771,7 +851,29 @@ const ICONS = {
   lot: `<rect class="d" x="8" y="42" width="18" height="16" rx="2"/><rect class="f" x="36" y="8" width="18" height="50" rx="2"/>`,
   now: clockFace(32, 30, 22, 12, 0, "a") + `<path class="a k" d="M32 64v-8M27 59l5-5 5 5"/>`,
 
+  /* added */
+  vomit: `<circle cx="32" cy="24" r="20"/><path d="M21 18l6 4-6 4M43 18l-6 4 6 4"/><ellipse cx="32" cy="35" rx="6" ry="5"/><path class="g k" d="M32 42v14M22 60h20"/>`,
+  diarrhea: `<rect x="6" y="6" width="14" height="26" rx="3"/><path d="M20 30h32c0 12-8 18-18 18H24z"/><path d="M26 48v10h16V48M16 30h38"/><path class="a k" d="M56 2l-7 9h8l-6 9"/>`,
+  cough: `<circle cx="22" cy="32" r="18"/><path d="M12 26h6M24 26h6"/><ellipse cx="30" cy="40" rx="5" ry="4"/><path class="a k" d="M46 40h14M44 30l13-7M44 50l13 7"/>`,
+  dizzy: `<circle cx="32" cy="40" r="20"/><path d="M21 33l7 7M28 33l-7 7M36 33l7 7M43 33l-7 7M24 52c3-3 5 3 8 0s5 3 8 0"/><path class="a" d="M12 12c8-9 32-9 40 0M19 6l-7 6 9 3"/>`,
+  injury: `<g transform="rotate(-32 32 32)"><rect x="4" y="21" width="56" height="22" rx="11"/><rect class="wf" x="23" y="21" width="18" height="22"/><circle class="f" cx="12" cy="28" r="1.500"/><circle class="f" cx="12" cy="36" r="1.500"/><circle class="f" cx="52" cy="28" r="1.500"/><circle class="f" cx="52" cy="36" r="1.500"/></g><path class="af" d="M52 42c3.500 5 5 7 5 10a5 5 0 0 1-10 0c0-3 1.500-5 5-10z"/>`,
+  heart: `<path class="af" d="M32 56S7 40 7 23a12.500 12.500 0 0 1 25-4 12.500 12.500 0 0 1 25 4c0 17-25 33-25 33z"/><path class="k" d="M2 34h15l5-10 7 20 6-15 4 5h23"/>`,
+  pharmacy: `<path class="gf" d="M22 6h18v16h16v18H40v16H22V40H6V22h16z"/><circle class="wf" cx="50" cy="50" r="10"/><path d="M43 50h14"/>`,
+  baby: `<circle cx="32" cy="34" r="22"/><path d="M32 12c-5-7 5-11 7-4"/><circle class="f" cx="23" cy="30" r="2.600"/><circle class="f" cx="41" cy="30" r="2.600"/><circle class="af" cx="32" cy="43" r="5"/><circle class="a" cx="32" cy="43" r="8.500"/>`,
+  milk: `<rect x="20" y="24" width="24" height="36" rx="6"/><path d="M23 24v-7h18v7M27 17c0-11 10-11 10 0"/><path class="thin" d="M20 36h8M20 44h8M20 52h8"/>`,
+  diaper: `<path d="M5 16h54v10c0 17-12 28-27 28S5 43 5 26z"/><path d="M5 25h11M59 25H48M15 30c2 12 8 18 17 21M49 30c-2 12-8 18-17 21"/>`,
+  blanket: `<path d="M8 20h48v34H8z"/><path d="M8 32h48M8 43h48"/><path d="M14 20v-6h36v6"/><path class="thin" d="M16 54v5M26 54v5M36 54v5M46 54v5"/>`,
+  shelter: `<path d="M4 30L32 6l28 24M10 26v34h44V26"/><path d="M18 54V40M18 49h28v5M46 49v-3a3 3 0 0 0-3-3H30v6"/><circle cx="24" cy="45" r="3"/>`,
+  airport: `<path class="f" d="M30 4c1.500-2 2.500-2 4 0l2 21 23 13v6l-23-6-1 13 7 5v4l-10-3-10 3v-4l7-5-1-13-23 6v-6l23-13z"/>`,
+  hotel: `<path d="M10 60V10h34v50M4 60h56"/><path d="M18 20h6M30 20h6M18 30h6M30 30h6M18 40h6M30 40h6M23 60V50h8v10"/><path class="wf" d="M54 6a8 8 0 1 0 6 11 6 6 0 0 1-6-11z"/>`,
+  embassy: `<path d="M32 16V3"/><path class="af" d="M32 3h14v8H32z"/><path d="M6 28L32 16l26 12zM13 28v22M26 28v22M38 28v22M51 28v22M6 50h52M2 59h60"/>`,
+  mother: `<circle cx="22" cy="12" r="7"/><path d="M22 20L10 46h24zM22 25l-11 10M22 25l11 10M17 46v14M27 46v14"/>` + fig(48, 30, 30),
+  father: fig(22, 5, 55) + fig(48, 30, 30),
+  what: `<path d="M6 8h52v36H30l-12 12V44H6z"/><g transform="translate(-16 -8) scale(1.5)">${qm(32, 20)}</g>`,
+
   /* interface */
+  _search: `<circle cx="27" cy="27" r="19"/><path class="k" d="M41 41l17 17"/>`,
+  _pencil: `<path d="M8 56l4-16L44 8l12 12-32 32zM38 14l12 12M12 40l12 12"/>`,
   _numbers: `<text class="num" x="32" y="44" text-anchor="middle" font-size="30">123</text>`,
   _clock: clockFace(32, 32, 26, 10, 10),
   _star: `<path d="M32 5l8 18 20 2-15 13 5 20-18-11-18 11 5-20L4 25l20-2z"/>`,
@@ -808,6 +910,17 @@ function numberIcon(v) {
   }
   const size = s.length <= 2 ? 46 : s.length === 3 ? 34 : Math.max(12, Math.floor(108 / s.length));
   return `<text class="num" x="32" y="${32 + size * 0.36}" text-anchor="middle" font-size="${size}">${s}</text>`;
+}
+
+/* pain scale face, 0 (none) to 10 (worst) */
+function painIcon(v) {
+  const cls = v <= 3 ? "g" : v >= 7 ? "a" : "";
+  const bend = (5 - v) * 2.2;
+  let extra = "";
+  if (v >= 6) extra += `<path d="M16 19l10 5M48 19l-10 5"/>`;
+  if (v >= 9) extra += `<path class="bf" d="M19 33c2.500 3.500 4 5.500 4 7.500a4 4 0 0 1-8 0c0-2 1.500-4 4-7.500z"/>`;
+  return `<circle class="${cls}" cx="32" cy="32" r="26"/><circle class="f" cx="23" cy="28" r="2.800"/><circle class="f" cx="41" cy="28" r="2.800"/>` +
+    `<path class="${cls} k" d="M20 45Q32 ${r1(45 + bend)} 44 45"/>${extra}`;
 }
 
 function clockIcon(h, m) { return clockFace(32, 32, 27, h, m, "a"); }
@@ -899,7 +1012,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
   const NATIVE_DIGITS = { ar: "arab", hi: "deva", bn: "beng", ur: "arabext" };
 
   /* ---------- state ---------- */
-  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent" };
+  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true };
   let msg = [];                 // the message being built
   let cur = null;               // item open in the detail sheet
   let shown = [];               // items in the full-screen view
@@ -917,6 +1030,9 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
       if (["auto", "light", "dark"].includes(saved.theme)) state.theme = saved.theme;
       if (Array.isArray(saved.fav)) state.fav = saved.fav.filter(k => k in T);
       if (CATS.some(c => c.id === saved.cat)) state.cat = saved.cat;
+      if ([0, 1, 2].includes(saved.size)) state.size = saved.size;
+      if ([0.7, 0.9, 1.1].includes(saved.rate)) state.rate = saved.rate;
+      if (typeof saved.auto === "boolean") state.auto = saved.auto;
     } else {
       const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
       if (nav in LI) state.me = nav;
@@ -976,11 +1092,14 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
       case "day": return fmtDay(it.o, lang);
       case "wd": return fmtWeekday(it.d, lang);
       case "date": return fmtDate(it.iso, lang);
+      case "pain": return short ? String(it.v) : T.pain[i] + " — " + it.v + " / 10";
+      case "txt": return it.s;
     }
     return "";
   }
   function itemSpeak(it, lang) {
     if (it.t === "n") return String(it.v);
+    if (it.t === "pain") return T.pain[LI[lang]] + ", " + it.v;
     if (it.t === "body") return T.hurts[LI[lang]] + ", " + BODY[it.k][LI[lang]];
     return itemText(it, lang);
   }
@@ -992,6 +1111,8 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
       case "time": return svg(clockIcon(it.h, it.m));
       case "day": return svg(dayIcon(it.o));
       case "wd": return svg(weekdayIcon(it.d));
+      case "pain": return svg(painIcon(it.v));
+      case "txt": return icon("_pencil");
       case "date": return svg(dateIcon(Number(it.iso.slice(8, 10))));
     }
     return "";
@@ -999,6 +1120,8 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
   function catOf(it) {
     if (it.t === "p") { const c = CATS.find(c => c.tiles.includes(it.k)); return c ? c.id : "words"; }
     if (it.t === "body") return "body";
+    if (it.t === "pain") return "body";
+    if (it.t === "txt") return "words";
     if (it.t === "n") return "numbers";
     return "time";
   }
@@ -1021,7 +1144,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     try {
       synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.voice = v; u.lang = v.lang; u.rate = 0.9;
+      u.voice = v; u.lang = v.lang; u.rate = state.rate;
       synth.speak(u);
       return true;
     } catch (e) { return false; }
@@ -1095,6 +1218,8 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     if (cat.id === "body") return renderBody(main);
     if (cat.id === "numbers") return renderNumbers(main);
     if (cat.id === "time") return renderTime(main);
+    if (cat.id === "search") return renderSearch(main);
+    if (cat.id === "write") return renderWrite(main);
     if (cat.id === "fav") {
       if (!state.fav.length) { main.appendChild(el("p", "empty")).textContent = ui("noFav"); return; }
       main.appendChild(gridOf(state.fav.map(k => ({ t: "p", k }))));
@@ -1126,6 +1251,20 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     });
     wrap.appendChild(parts);
     main.appendChild(wrap);
+
+    // pain scale, 0 to 10
+    const painWord = T.pain[LI[state.me]];
+    const pain = el("div", "painbox");
+    setText(pain.appendChild(el("h2", "panel-h")), painWord + " · 0–10", state.me);
+    const prow = pain.appendChild(el("div", "painrow"));
+    for (let v = 0; v <= 10; v++) {
+      const b = el("button", "painbtn", svg(painIcon(v)) + "<span>" + v + "</span>");
+      b.type = "button";
+      b.setAttribute("aria-label", painWord + " " + v + " / 10");
+      b.addEventListener("click", () => openDetail({ t: "pain", v }));
+      prow.appendChild(b);
+    }
+    main.appendChild(pain);
   }
 
   function renderNumbers(main) {
@@ -1225,6 +1364,86 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     refresh();
   }
 
+  /* ---------- search, write, settings ---------- */
+  let searchQ = "";
+  function renderSearch(main) {
+    const input = el("input", "field");
+    input.type = "search";
+    input.value = searchQ;
+    input.placeholder = ui("search");
+    input.setAttribute("aria-label", ui("search"));
+    input.autocomplete = "off";
+    main.appendChild(input);
+    const holder = main.appendChild(el("div"));
+    const all = [], seen = {};
+    CATS.forEach(c => c.tiles.forEach(k => { if (!seen[k]) { seen[k] = 1; all.push({ t: "p", k }); } }));
+    Object.keys(BODY).forEach(k => all.push({ t: "body", k }));
+    function draw() {
+      const q = searchQ.trim().toLocaleLowerCase();
+      const hits = !q ? all : all.filter(it =>
+        (itemText(it, state.me, true) + " " + itemText(it, state.them, true)).toLocaleLowerCase().includes(q));
+      holder.textContent = "";
+      holder.appendChild(gridOf(hits, true));
+    }
+    input.addEventListener("input", () => { searchQ = input.value; draw(); });
+    draw();
+  }
+
+  let writeStr = "";
+  function renderWrite(main) {
+    const box = el("div", "numpad");
+    const ta = el("textarea", "field area");
+    ta.maxLength = 120;
+    ta.rows = 3;
+    ta.value = writeStr;
+    ta.placeholder = ui("write");
+    ta.setAttribute("aria-label", ui("write"));
+    ta.dir = "auto";
+    box.appendChild(ta);
+    const item = () => ({ t: "txt", s: writeStr.trim() });
+    const row = el("div", "row-btns"), btns = [];
+    btns.push(row.appendChild(actionBtn("_expand", "show", "primary", () => showItems([item()]))));
+    btns.push(row.appendChild(actionBtn("_speak", "speak", "", () => { if (!speak(item().s, state.them)) showItems([item()]); })));
+    btns.push(row.appendChild(actionBtn("_plus", "add", "", () => addToMsg(item()))));
+    const refresh = () => btns.forEach(b => { b.disabled = !writeStr.trim(); });
+    ta.addEventListener("input", () => { writeStr = ta.value; refresh(); });
+    box.appendChild(row);
+    main.appendChild(box);
+    refresh();
+  }
+
+  function settingRow(label, options, current, onPick) {
+    const row = el("div", "set-row");
+    row.appendChild(el("span", "set-l")).textContent = label;
+    const group = row.appendChild(el("div", "seg"));
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", label);
+    options.forEach(o => {
+      const b = el("button", o.cls || "", o.html || "");
+      b.type = "button";
+      if (!o.html) b.textContent = o.text;
+      if (o.label) b.setAttribute("aria-label", o.label);
+      b.setAttribute("aria-pressed", o.value === current ? "true" : "false");
+      b.addEventListener("click", () => { onPick(o.value); save(); renderSettings(); });
+      group.appendChild(b);
+    });
+    return row;
+  }
+  function renderSettings() {
+    const box = $("settings");
+    box.textContent = "";
+    box.appendChild(el("h3", "set-h")).textContent = ui("settings");
+    box.appendChild(settingRow(ui("textSize"),
+      [{ value: 0, text: "A", cls: "sz0" }, { value: 1, text: "A", cls: "sz1" }, { value: 2, text: "A", cls: "sz2" }],
+      state.size, v => { state.size = v; applyTheme(); }));
+    box.appendChild(settingRow(ui("speed"),
+      [{ value: 0.7, text: "0.7×" }, { value: 0.9, text: "0.9×" }, { value: 1.1, text: "1.1×" }],
+      state.rate, v => { state.rate = v; }));
+    box.appendChild(settingRow(ui("autoSpeak"),
+      [{ value: true, html: icon("_speak"), label: ui("autoSpeak") + " ✓" }, { value: false, html: icon("_mute"), label: ui("autoSpeak") + " ✕" }],
+      state.auto, v => { state.auto = v; }));
+  }
+
   /* ---------- message strip ---------- */
   function addToMsg(it) {
     if (msg.length >= 12) return;
@@ -1260,13 +1479,13 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     cur = it;
     $("d-pic").innerHTML = itemPic(it);
     setText($("d-them"), itemText(it, state.them), state.them);
-    setText($("d-me"), state.me === state.them ? "" : itemText(it, state.me), state.me);
+    setText($("d-me"), state.me === state.them || it.t === "txt" ? "" : itemText(it, state.me), state.me);
     const favBtn = $("d-fav");
     favBtn.hidden = it.t !== "p";
     if (it.t === "p") paintFav();
     const d = $("detail");
     if (!d.open) d.showModal();
-    const ok = speak(itemSpeak(it, state.them), state.them);
+    const ok = state.auto ? speak(itemSpeak(it, state.them), state.them) : true;
     const note = $("d-note");
     note.hidden = ok;
     if (!ok) setText(note, ui("noVoice"), state.me);
@@ -1292,7 +1511,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
       one.appendChild(el("div", "show-pic", itemPic(it)));
       const txt = one.appendChild(el("div", "show-txt"));
       setText(txt.appendChild(el("p", "show-them")), itemText(it, state.them), state.them);
-      if (state.me !== state.them) setText(txt.appendChild(el("p", "show-me")), itemText(it, state.me), state.me);
+      if (state.me !== state.them && it.t !== "txt") setText(txt.appendChild(el("p", "show-me")), itemText(it, state.me), state.me);
       box.appendChild(one);
     });
     $("show-full").hidden = !document.fullscreenEnabled;
@@ -1349,6 +1568,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
   function applyTheme() {
     if (state.theme === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", state.theme);
+    document.documentElement.setAttribute("data-size", String(state.size));
   }
   function applyLang() {
     document.documentElement.lang = state.me;
@@ -1363,6 +1583,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     $("show").setAttribute("aria-label", ui("show"));
     $("sel-me").value = state.me;
     $("sel-them").value = state.them;
+    renderSettings();
     renderCats();
     renderMain();
     renderStrip();
@@ -1398,11 +1619,15 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
       state.theme = dark ? "light" : "dark";
       save(); applyTheme();
     });
+    if (typeof DONATE_URL === "string" && /^https:\/\//.test(DONATE_URL)) {
+      $("about-donate").href = DONATE_URL;
+      $("about-support").hidden = false;
+    }
     $("btn-about").addEventListener("click", () => $("about").showModal());
     $("about-close").addEventListener("click", () => $("about").close());
     $("btn-print").addEventListener("click", () => $("printdlg").showModal());
     $("print-close").addEventListener("click", () => $("printdlg").close());
-    $("print-this").addEventListener("click", () => doPrint(state.cat === "fav" && !state.fav.length ? ALL_PRINT : [state.cat]));
+    $("print-this").addEventListener("click", () => doPrint(printItems(state.cat).length ? [state.cat] : ALL_PRINT));
     $("print-all").addEventListener("click", () => doPrint(ALL_PRINT));
 
     $("d-close").addEventListener("click", () => $("detail").close());
