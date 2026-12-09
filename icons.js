@@ -149,6 +149,7 @@ const ICONS = {
   _starOn: `<path class="wf" d="M32 5l8 18 20 2-15 13 5 20-18-11-18 11 5-20L4 25l20-2z"/>`,
   _speak: `<path class="f" d="M6 24h12l14-12v40L18 40H6z"/><path d="M40 22a14 14 0 0 1 0 20M47 13a26 26 0 0 1 0 38"/>`,
   _mute: `<path class="f" d="M6 24h12l14-12v40L18 40H6z"/><path d="M42 24l16 16M58 24L42 40"/>`,
+  _ear: `<path d="M18 38c-3-5-4-10-4-15a18 18 0 0 1 36 0c0 9-6 12-10 17-3 4-2 14-11 14-5 0-8-3-9-7"/><path d="M24 25a8 8 0 0 1 16 0c0 4-4 6-5 10"/>`,
   _plus: `<path class="k" d="M32 12v40M12 32h40"/>`,
   _expand: `<path class="k" d="M8 24V8h16M40 8h16v16M56 40v16H40M24 56H8V40"/>`,
   _close: `<path class="k" d="M12 12l40 40M52 12L12 52"/>`,

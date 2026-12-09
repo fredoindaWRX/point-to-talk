@@ -424,6 +424,14 @@ html[data-size="2"] { font-size: 128%; }
 .install-bar .abtn { flex: 1; min-width: 0; }
 #about-install p { font-size: .98rem; margin-bottom: 8px; }
 @media print { .install-bar { display: none; } }
+
+/* ---------- read aloud ---------- */
+.ibtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.sos-listen { flex: none; }
+.about-listen { width: 100%; margin: 0 0 12px; }
+.toast { position: fixed; inset-inline: 12px; bottom: 150px; z-index: 50; margin: 0 auto; max-width: 460px; padding: 12px 14px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 600; text-align: center; }
+.toast[hidden] { display: none; }
+@media print { .toast { display: none; } }
 </style>
 </head>
 <body>
@@ -432,6 +440,7 @@ html[data-size="2"] { font-size: 128%; }
   <div class="top-row">
     <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span>Point to Talk</h1>
     <div class="top-btns">
+      <button type="button" class="ibtn" id="btn-listen" data-ui-label="listen" aria-pressed="false"></button>
       <button type="button" class="ibtn" id="btn-print" data-ui-label="print"></button>
       <button type="button" class="ibtn" id="btn-theme" data-ui-label="theme"></button>
       <button type="button" class="ibtn" id="btn-about" data-ui-label="about"></button>
@@ -498,6 +507,7 @@ html[data-size="2"] { font-size: 128%; }
 <dialog id="about" class="sheet" aria-labelledby="about-h">
   <button type="button" class="ibtn sheet-x" id="about-close" data-ui-label="close"></button>
   <h2 id="about-h">Point to Talk</h2>
+  <button type="button" class="abtn about-listen" id="about-listen"><span class="abtn-ic" data-ic="_speak"></span><span data-ui="listen"></span></button>
   <p class="about-warn" data-ui="disclaimer"></p>
   <div id="settings"></div>
   <div id="about-install">
@@ -511,7 +521,7 @@ html[data-size="2"] { font-size: 128%; }
     <p data-ui="free"></p>
     <a class="abtn primary" id="about-donate" target="_blank" rel="noopener noreferrer"><span data-ui="donate"></span></a>
   </div>
-  <p class="about-small" lang="en" dir="ltr">© 2026 xElitex. All rights reserved.</p>
+  <p class="about-small"><span dir="ltr">© 2026 xElitex.</span> <span data-ui="rights"></span></p>
 </dialog>
 
 <dialog id="printdlg" class="sheet" aria-labelledby="print-h">
@@ -522,6 +532,8 @@ html[data-size="2"] { font-size: 128%; }
     <button type="button" class="abtn" id="print-all"><span data-ui="printAll"></span></button>
   </div>
 </dialog>
+
+<p class="toast" id="toast" role="status" hidden></p>
 
 <!-- filled only when printing -->
 <div id="print" aria-hidden="true"></div>
@@ -698,6 +710,10 @@ const UI = {
   search:    ["Search", "Buscar", "搜索", "खोजें", "بحث", "Rechercher", "Buscar", "Поиск", "খুঁজুন", "تلاش", "Tafuta", "Пошук"],
   write:     ["Write", "Escribir", "书写", "लिखें", "كتابة", "Écrire", "Escrever", "Написать", "লিখুন", "لکھیں", "Andika", "Написати"],
   settings:  ["Settings", "Ajustes", "设置", "सेटिंग", "الإعدادات", "Réglages", "Ajustes", "Настройки", "সেটিংস", "ترتیبات", "Mipangilio", "Налаштування"],
+  rights: ["All rights reserved.", "Todos los derechos reservados.", "版权所有。", "सर्वाधिकार सुरक्षित।", "جميع الحقوق محفوظة.", "Tous droits réservés.", "Todos os direitos reservados.", "Все права защищены.", "সর্বস্বত্ব সংরক্ষিত।", "جملہ حقوق محفوظ ہیں۔", "Haki zote zimehifadhiwa.", "Усі права захищено."],
+  listen: ["Listen", "Escuchar", "收听", "सुनें", "استمع", "Écouter", "Ouvir", "Слушать", "শুনুন", "سنیں", "Sikiliza", "Слухати"],
+  listenOn: ["Read aloud is on. Touch a picture to hear it.", "Lectura en voz alta activada. Toca una imagen para oírla.", "朗读已开启。轻点图片即可听到。", "पढ़कर सुनाना चालू है। सुनने के लिए चित्र को छुएँ।", "القراءة بصوت عالٍ مفعّلة. المس صورة لسماعها.", "Lecture à voix haute activée. Touchez une image pour l'entendre.", "Leitura em voz alta ativada. Toque em uma imagem para ouvir.", "Чтение вслух включено. Коснитесь картинки, чтобы услышать.", "পড়ে শোনানো চালু আছে। শুনতে ছবিতে স্পর্শ করুন।", "پڑھ کر سنانا آن ہے۔ سننے کے لیے تصویر کو چھوئیں۔", "Kusoma kwa sauti kumewashwa. Gusa picha ili kuisikia.", "Читання вголос увімкнено. Торкніться картинки, щоб почути."],
+  listenOff: ["Read aloud is off.", "Lectura en voz alta desactivada.", "朗读已关闭。", "पढ़कर सुनाना बंद है।", "القراءة بصوت عالٍ متوقفة.", "Lecture à voix haute désactivée.", "Leitura em voz alta desativada.", "Чтение вслух выключено.", "পড়ে শোনানো বন্ধ আছে।", "پڑھ کر سنانا بند ہے۔", "Kusoma kwa sauti kumezimwa.", "Читання вголос вимкнено."],
   install:   ["Install app", "Instalar app", "安装应用", "ऐप इंस्टॉल करें", "تثبيت التطبيق", "Installer l'appli", "Instalar app", "Установить приложение", "অ্যাপ ইনস্টল করুন", "ایپ انسٹال کریں", "Sakinisha programu", "Встановити застосунок"],
   installIos: ["iPhone: in Safari, tap Share, then “Add to Home Screen”.", "iPhone: en Safari, toca Compartir y luego «Añadir a pantalla de inicio».", "iPhone：在 Safari 中轻点“分享”，然后选择“添加到主屏幕”。", "iPhone: Safari में शेयर पर टैप करें, फिर “होम स्क्रीन में जोड़ें” चुनें।", "iPhone: في Safari، اضغط على «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».", "iPhone : dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».", "iPhone: no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.", "iPhone: в Safari нажмите «Поделиться», затем «На экран „Домой“».", "iPhone: Safari-তে শেয়ার-এ ট্যাপ করুন, তারপর “হোম স্ক্রিনে যোগ করুন”।", "iPhone: Safari میں شیئر پر ٹیپ کریں، پھر ”ہوم اسکرین میں شامل کریں“۔", "iPhone: kwenye Safari, gusa Shiriki, kisha “Ongeza kwenye Skrini ya Mwanzo”.", "iPhone: у Safari торкніться «Поділитися», потім «На початковий екран»."],
   installAndroid: ["Android: open the browser menu (⋮), then “Install app” or “Add to Home screen”.", "Android: abre el menú del navegador (⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio».", "Android：打开浏览器菜单 (⋮)，选择“安装应用”或“添加到主屏幕”。", "Android: ब्राउज़र मेन्यू (⋮) खोलें, फिर “ऐप इंस्टॉल करें” या “होम स्क्रीन में जोड़ें” चुनें।", "Android: افتح قائمة المتصفح (⋮) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "Android : ouvrez le menu du navigateur (⋮), puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».", "Android: abra o menu do navegador (⋮) e escolha “Instalar app” ou “Adicionar à tela inicial”.", "Android: откройте меню браузера (⋮), затем «Установить приложение» или «Добавить на главный экран».", "Android: ব্রাউজারের মেনু (⋮) খুলুন, তারপর “অ্যাপ ইনস্টল করুন” বা “হোম স্ক্রিনে যোগ করুন”।", "Android: براؤزر کا مینو (⋮) کھولیں، پھر ”ایپ انسٹال کریں“ یا ”ہوم اسکرین میں شامل کریں“۔", "Android: fungua menyu ya kivinjari (⋮), kisha “Sakinisha programu” au “Ongeza kwenye Skrini ya kwanza”.", "Android: відкрийте меню браузера (⋮), потім «Встановити застосунок» або «Додати на головний екран»."],
@@ -974,6 +990,7 @@ const ICONS = {
   _starOn: `<path class="wf" d="M32 5l8 18 20 2-15 13 5 20-18-11-18 11 5-20L4 25l20-2z"/>`,
   _speak: `<path class="f" d="M6 24h12l14-12v40L18 40H6z"/><path d="M40 22a14 14 0 0 1 0 20M47 13a26 26 0 0 1 0 38"/>`,
   _mute: `<path class="f" d="M6 24h12l14-12v40L18 40H6z"/><path d="M42 24l16 16M58 24L42 40"/>`,
+  _ear: `<path d="M18 38c-3-5-4-10-4-15a18 18 0 0 1 36 0c0 9-6 12-10 17-3 4-2 14-11 14-5 0-8-3-9-7"/><path d="M24 25a8 8 0 0 1 16 0c0 4-4 6-5 10"/>`,
   _plus: `<path class="k" d="M32 12v40M12 32h40"/>`,
   _expand: `<path class="k" d="M8 24V8h16M40 8h16v16M56 40v16H40M24 56H8V40"/>`,
   _close: `<path class="k" d="M12 12l40 40M52 12L12 52"/>`,
@@ -1106,7 +1123,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
   const NATIVE_DIGITS = { ar: "arab", hi: "deva", bn: "beng", ur: "arabext" };
 
   /* ---------- state ---------- */
-  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true, country: "", noInstall: false };
+  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true, country: "", noInstall: false, listen: false };
   let msg = [];                 // the message being built
   let cur = null;               // item open in the detail sheet
   let shown = [];               // items in the full-screen view
@@ -1128,6 +1145,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
       if ([0.7, 0.9, 1.1].includes(saved.rate)) state.rate = saved.rate;
       if (typeof saved.auto === "boolean") state.auto = saved.auto;
       if (saved.noInstall === true) state.noInstall = true;
+      if (saved.listen === true) state.listen = true;
       state.country = typeof saved.country === "string" && (saved.country === "" || saved.country in EMERGENCY) ? saved.country : guessCountry();
     } else {
       const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
@@ -1246,6 +1264,37 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
       return true;
     } catch (e) { return false; }
   }
+  // several things one after another, each in its own language; true if the first one was spoken
+  function speakSeq(parts) {
+    if (!synth) return false;
+    if (!voices.length) loadVoices();
+    let first = null;
+    try { synth.cancel(); } catch (e) { return false; }
+    parts.forEach(p => {
+      const v = p[0] ? voiceFor(p[1]) : null;
+      if (first === null) first = !!v;
+      if (!v) return;
+      try {
+        const u = new SpeechSynthesisUtterance(p[0]);
+        u.voice = v; u.lang = v.lang; u.rate = state.rate;
+        synth.speak(u);
+      } catch (e) { /* skip this part */ }
+    });
+    return !!first;
+  }
+  let toastT = 0;
+  function toast(text) {
+    const t = $("toast");
+    setText(t, text, state.me);
+    t.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { t.hidden = true; }, 4500);
+  }
+  // read something to the person holding the phone, in their own language
+  function tell(text) {
+    if (!speak(text, state.me)) toast(ui("noVoice"));
+  }
+  const spellNum = s => String(s).replace(/\D/g, "").split("").join(" ");
   function hush() { try { if (synth) synth.cancel(); } catch (e) { /* nothing to stop */ } }
   if (synth) {
     loadVoices();
@@ -1301,7 +1350,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
       if (c.id === state.cat) b.setAttribute("aria-current", "true");
       b.appendChild(el("span", "cat-ic", icon(c.icon)));
       b.appendChild(el("span", "cat-l")).textContent = ui(c.id);
-      b.addEventListener("click", () => { state.cat = c.id; save(); renderCats(); renderMain(); });
+      b.addEventListener("click", () => { state.cat = c.id; save(); renderCats(); renderMain(); if (state.listen) speak(ui(c.id), state.me); });
       nav.appendChild(b);
     });
     const on = nav.querySelector('[aria-current="true"]');
@@ -1569,6 +1618,17 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     });
     sel.value = state.country;
     sel.addEventListener("change", () => { state.country = sel.value; save(); renderMain(); });
+    const hear = top.appendChild(el("button", "ibtn sos-listen", icon("_speak")));
+    hear.type = "button";
+    hear.setAttribute("aria-label", ui("listen"));
+    hear.title = ui("listen");
+    hear.addEventListener("click", () => {
+      const parts = [ui("emergNumbers"), state.country ? nameOf(state.country) : ui("country")];
+      box.querySelectorAll(".sos-n, .sos-m").forEach(a => parts.push(a.querySelector("span").textContent + ": " + spellNum(a.querySelector("strong").textContent)));
+      const note = box.querySelector(".sos-note");
+      if (note) parts.push(note.textContent);
+      tell(parts.join(". "));
+    });
     const nums = EMERGENCY[state.country];
     if (nums) {
       const row = box.appendChild(el("div", "sos-nums"));
@@ -1641,7 +1701,12 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     if (it.t === "p") paintFav();
     const d = $("detail");
     if (!d.open) d.showModal();
-    const ok = state.auto ? speak(itemSpeak(it, state.them), state.them) : true;
+    let ok = true;
+    if (state.listen && state.me !== state.them && it.t !== "txt") {
+      // say it to the holder first, then in the other person's language
+      const heard = speakSeq([[itemSpeak(it, state.me), state.me], [itemSpeak(it, state.them), state.them]]);
+      ok = heard && !!voiceFor(state.them);
+    } else if (state.auto || state.listen) ok = speak(itemSpeak(it, state.them), state.them);
     const note = $("d-note");
     note.hidden = ok;
     if (!ok) setText(note, ui("noVoice"), state.me);
@@ -1757,6 +1822,8 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; showInstall(); });
   window.addEventListener("appinstalled", () => { installEvt = null; state.noInstall = true; save(); showInstall(); });
 
+  function paintListen() { $("btn-listen").setAttribute("aria-pressed", state.listen ? "true" : "false"); }
+
   function init() {
     load();
     applyTheme();
@@ -1769,6 +1836,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     $("d-close").innerHTML = icon("_close");
     $("about-close").innerHTML = icon("_close");
     $("install-x").innerHTML = icon("_close");
+    $("btn-listen").innerHTML = icon("_ear");
 
     ["sel-me", "sel-them"].forEach(id => {
       const sel = $(id);
@@ -1793,7 +1861,19 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
       $("about-support").hidden = false;
     }
     $("btn-about").addEventListener("click", () => $("about").showModal());
-    $("about-close").addEventListener("click", () => $("about").close());
+    $("about-close").addEventListener("click", () => { hush(); $("about").close(); });
+    $("btn-listen").addEventListener("click", () => {
+      state.listen = !state.listen; save(); paintListen();
+      tell(ui(state.listen ? "listenOn" : "listenOff"));
+    });
+    $("about-listen").addEventListener("click", () => {
+      const parts = [];
+      $("about").querySelectorAll("p[data-ui], [data-ui]:not(button span)").forEach(n => {
+        if (n.closest("[hidden]") || n.closest("button") || n.closest("a")) return;
+        if (!parts.includes(n.textContent)) parts.push(n.textContent);
+      });
+      tell(parts.join(" "));
+    });
     $("install-btn").addEventListener("click", () => {
       if (installEvt) { installEvt.prompt(); installEvt = null; showInstall(); return; }
       $("about").showModal();                      // iPhone has no install prompt: show the steps
@@ -1848,6 +1928,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
 
     applyLang();
     showInstall();
+    paintListen();
 
     // index.html#print lays out every category for printing straight away
     if (location.hash === "#print") buildPrint(ALL_PRINT);

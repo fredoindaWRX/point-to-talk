@@ -9,7 +9,7 @@
   const NATIVE_DIGITS = { ar: "arab", hi: "deva", bn: "beng", ur: "arabext" };
 
   /* ---------- state ---------- */
-  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true, country: "", noInstall: false };
+  const state = { me: "en", them: "es", theme: "auto", fav: [], cat: "urgent", size: 0, rate: 0.9, auto: true, country: "", noInstall: false, listen: false };
   let msg = [];                 // the message being built
   let cur = null;               // item open in the detail sheet
   let shown = [];               // items in the full-screen view
@@ -31,6 +31,7 @@
       if ([0.7, 0.9, 1.1].includes(saved.rate)) state.rate = saved.rate;
       if (typeof saved.auto === "boolean") state.auto = saved.auto;
       if (saved.noInstall === true) state.noInstall = true;
+      if (saved.listen === true) state.listen = true;
       state.country = typeof saved.country === "string" && (saved.country === "" || saved.country in EMERGENCY) ? saved.country : guessCountry();
     } else {
       const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
@@ -149,6 +150,37 @@
       return true;
     } catch (e) { return false; }
   }
+  // several things one after another, each in its own language; true if the first one was spoken
+  function speakSeq(parts) {
+    if (!synth) return false;
+    if (!voices.length) loadVoices();
+    let first = null;
+    try { synth.cancel(); } catch (e) { return false; }
+    parts.forEach(p => {
+      const v = p[0] ? voiceFor(p[1]) : null;
+      if (first === null) first = !!v;
+      if (!v) return;
+      try {
+        const u = new SpeechSynthesisUtterance(p[0]);
+        u.voice = v; u.lang = v.lang; u.rate = state.rate;
+        synth.speak(u);
+      } catch (e) { /* skip this part */ }
+    });
+    return !!first;
+  }
+  let toastT = 0;
+  function toast(text) {
+    const t = $("toast");
+    setText(t, text, state.me);
+    t.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { t.hidden = true; }, 4500);
+  }
+  // read something to the person holding the phone, in their own language
+  function tell(text) {
+    if (!speak(text, state.me)) toast(ui("noVoice"));
+  }
+  const spellNum = s => String(s).replace(/\D/g, "").split("").join(" ");
   function hush() { try { if (synth) synth.cancel(); } catch (e) { /* nothing to stop */ } }
   if (synth) {
     loadVoices();
@@ -204,7 +236,7 @@
       if (c.id === state.cat) b.setAttribute("aria-current", "true");
       b.appendChild(el("span", "cat-ic", icon(c.icon)));
       b.appendChild(el("span", "cat-l")).textContent = ui(c.id);
-      b.addEventListener("click", () => { state.cat = c.id; save(); renderCats(); renderMain(); });
+      b.addEventListener("click", () => { state.cat = c.id; save(); renderCats(); renderMain(); if (state.listen) speak(ui(c.id), state.me); });
       nav.appendChild(b);
     });
     const on = nav.querySelector('[aria-current="true"]');
@@ -472,6 +504,17 @@
     });
     sel.value = state.country;
     sel.addEventListener("change", () => { state.country = sel.value; save(); renderMain(); });
+    const hear = top.appendChild(el("button", "ibtn sos-listen", icon("_speak")));
+    hear.type = "button";
+    hear.setAttribute("aria-label", ui("listen"));
+    hear.title = ui("listen");
+    hear.addEventListener("click", () => {
+      const parts = [ui("emergNumbers"), state.country ? nameOf(state.country) : ui("country")];
+      box.querySelectorAll(".sos-n, .sos-m").forEach(a => parts.push(a.querySelector("span").textContent + ": " + spellNum(a.querySelector("strong").textContent)));
+      const note = box.querySelector(".sos-note");
+      if (note) parts.push(note.textContent);
+      tell(parts.join(". "));
+    });
     const nums = EMERGENCY[state.country];
     if (nums) {
       const row = box.appendChild(el("div", "sos-nums"));
@@ -544,7 +587,12 @@
     if (it.t === "p") paintFav();
     const d = $("detail");
     if (!d.open) d.showModal();
-    const ok = state.auto ? speak(itemSpeak(it, state.them), state.them) : true;
+    let ok = true;
+    if (state.listen && state.me !== state.them && it.t !== "txt") {
+      // say it to the holder first, then in the other person's language
+      const heard = speakSeq([[itemSpeak(it, state.me), state.me], [itemSpeak(it, state.them), state.them]]);
+      ok = heard && !!voiceFor(state.them);
+    } else if (state.auto || state.listen) ok = speak(itemSpeak(it, state.them), state.them);
     const note = $("d-note");
     note.hidden = ok;
     if (!ok) setText(note, ui("noVoice"), state.me);
@@ -660,6 +708,8 @@
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; showInstall(); });
   window.addEventListener("appinstalled", () => { installEvt = null; state.noInstall = true; save(); showInstall(); });
 
+  function paintListen() { $("btn-listen").setAttribute("aria-pressed", state.listen ? "true" : "false"); }
+
   function init() {
     load();
     applyTheme();
@@ -672,6 +722,7 @@
     $("d-close").innerHTML = icon("_close");
     $("about-close").innerHTML = icon("_close");
     $("install-x").innerHTML = icon("_close");
+    $("btn-listen").innerHTML = icon("_ear");
 
     ["sel-me", "sel-them"].forEach(id => {
       const sel = $(id);
@@ -696,7 +747,19 @@
       $("about-support").hidden = false;
     }
     $("btn-about").addEventListener("click", () => $("about").showModal());
-    $("about-close").addEventListener("click", () => $("about").close());
+    $("about-close").addEventListener("click", () => { hush(); $("about").close(); });
+    $("btn-listen").addEventListener("click", () => {
+      state.listen = !state.listen; save(); paintListen();
+      tell(ui(state.listen ? "listenOn" : "listenOff"));
+    });
+    $("about-listen").addEventListener("click", () => {
+      const parts = [];
+      $("about").querySelectorAll("p[data-ui], [data-ui]:not(button span)").forEach(n => {
+        if (n.closest("[hidden]") || n.closest("button") || n.closest("a")) return;
+        if (!parts.includes(n.textContent)) parts.push(n.textContent);
+      });
+      tell(parts.join(" "));
+    });
     $("install-btn").addEventListener("click", () => {
       if (installEvt) { installEvt.prompt(); installEvt = null; showInstall(); return; }
       $("about").showModal();                      // iPhone has no install prompt: show the steps
@@ -751,6 +814,7 @@
 
     applyLang();
     showInstall();
+    paintListen();
 
     // index.html#print lays out every category for printing straight away
     if (location.hash === "#print") buildPrint(ALL_PRINT);
