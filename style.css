@@ -237,9 +237,15 @@ main:focus { outline: none; }
 .chip-x { width: 14px; height: 14px; color: var(--ink-2); flex: none; }
 .strip-them { font-size: 1.05rem; font-weight: 600; margin: 4px 3px 0; overflow-wrap: anywhere; max-height: 3.1em; overflow-y: auto; }
 .strip-them:empty { display: none; }
-.strip-btns { display: flex; gap: 8px; margin-top: 8px; }
-.strip-btns .abtn { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
-.strip-btns .abtn span:last-child { overflow-wrap: anywhere; font-size: .95rem; }
+.strip-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+/* each button is as wide as its word needs, so a label never breaks inside a word */
+.strip-btns .abtn { flex: 1 1 auto; min-width: min-content; padding-inline: 8px; }
+.strip-btns .abtn span:last-child { font-size: .95rem; }
+@media (max-width: 480px) {
+  /* phones: icon above the word, so three buttons fit side by side in every language */
+  .strip-btns .abtn { flex: 1 1 0; flex-direction: column; gap: 2px; padding-inline: 4px; }
+  .strip-btns .abtn span:last-child { font-size: .9rem; line-height: 1.2; text-align: center; }
+}
 
 /* ---------- sheets ---------- */
 dialog { color: var(--ink); }
