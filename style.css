@@ -271,6 +271,8 @@ dialog::backdrop { background: rgba(8, 10, 12, .62); }
 #about-support { margin: 4px 0 14px; }
 a.abtn { text-decoration: none; color: var(--ink); }
 a.abtn.primary { color: var(--on-accent); }
+#about-apk { margin: 8px 0 4px; }
+#about-apk .abtn { width: 100%; }
 #about .about-small { color: var(--ink-2); font-size: .9rem; text-align: center; margin: 4px 0 0; }
 
 /* ---------- show this to someone ---------- */

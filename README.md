@@ -23,6 +23,7 @@ There are two ways, depending on whether the app is on a web address.
 
 - **Send one file.** `dist/point-to-talk.html` is the whole app in a single file (about 90 KB). Send it to the phone any way you like (cable, Bluetooth, a message to yourself) and open it in the phone's browser. Rebuild it after changes with `node build.js`. Android browsers open such files directly; on an iPhone, local files open in a preview that may not run the app, so the web-address route below is the reliable one there.
 - **Read aloud for people who can't read.** The ear button turns it on: tapping a picture says it in your own language first, then in the other person's. The emergency numbers and the About panel each have a Listen button. It uses only voices installed on the device.
+- **Android app (APK).** Download [`point-to-talk.apk`](https://fredoindawrx.github.io/point-to-talk/point-to-talk.apk) (the button is also in the About panel), open it, and allow the browser to install apps if the phone asks. It runs on Android 5.0 and newer, needs no Google Play, and asks for no permissions at all, not even internet, so it cannot send anything anywhere. Read-aloud uses the phone's own speech engine; Print opens the phone's print screen, which can also save a PDF.
 - **Install from the web address.** Open <https://fredoindawrx.github.io/point-to-talk/> on the phone. On Android, tap the **Install app** button at the top. On iPhone, open it in Safari, tap Share, then "Add to Home Screen" (the same steps are in the About panel). After the first visit the app keeps its own copy and opens with no signal.
 
 ## What is in it
@@ -71,6 +72,8 @@ This is not a medical or emergency service. In an emergency, call your local eme
 | `app.js` | behaviour |
 | `sw.js`, `manifest.webmanifest`, `icon*` | offline copy and home-screen install, used only when served from a web address |
 | `build.js` | makes `dist/point-to-talk.html`, the one-file version |
+| `android/` | the Android app: a small shell around the one-file version. Build with `node android/build-apk.js`; it needs a JDK, Android build-tools, an `android.jar` and the signing key, which is kept private and never in this repository |
+| `point-to-talk.apk` | the built Android app |
 
 ## Copyright
 

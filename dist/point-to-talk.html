@@ -282,6 +282,8 @@ dialog::backdrop { background: rgba(8, 10, 12, .62); }
 #about-support { margin: 4px 0 14px; }
 a.abtn { text-decoration: none; color: var(--ink); }
 a.abtn.primary { color: var(--on-accent); }
+#about-apk { margin: 8px 0 4px; }
+#about-apk .abtn { width: 100%; }
 #about .about-small { color: var(--ink-2); font-size: .9rem; text-align: center; margin: 4px 0 0; }
 
 /* ---------- show this to someone ---------- */
@@ -520,6 +522,10 @@ html[data-size="2"] { font-size: 128%; }
     <h3 class="set-h" data-ui="install"></h3>
     <p data-ui="installIos"></p>
     <p data-ui="installAndroid"></p>
+    <div id="about-apk">
+      <a class="abtn" id="apk-link" href="point-to-talk.apk" download="point-to-talk.apk"><span data-ui="apk"></span></a>
+      <p class="about-small" data-ui="apkHow"></p>
+    </div>
   </div>
   <p data-ui="privacy"></p>
   <p data-ui="review"></p>
@@ -723,6 +729,8 @@ const UI = {
   install:   ["Install app", "Instalar app", "安装应用", "ऐप इंस्टॉल करें", "تثبيت التطبيق", "Installer l'appli", "Instalar app", "Установить приложение", "অ্যাপ ইনস্টল করুন", "ایپ انسٹال کریں", "Sakinisha programu", "Встановити застосунок"],
   installIos: ["iPhone: in Safari, tap Share, then “Add to Home Screen”.", "iPhone: en Safari, toca Compartir y luego «Añadir a pantalla de inicio».", "iPhone：在 Safari 中轻点“分享”，然后选择“添加到主屏幕”。", "iPhone: Safari में शेयर पर टैप करें, फिर “होम स्क्रीन में जोड़ें” चुनें।", "iPhone: في Safari، اضغط على «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».", "iPhone : dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».", "iPhone: no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.", "iPhone: в Safari нажмите «Поделиться», затем «На экран „Домой“».", "iPhone: Safari-তে শেয়ার-এ ট্যাপ করুন, তারপর “হোম স্ক্রিনে যোগ করুন”।", "iPhone: Safari میں شیئر پر ٹیپ کریں، پھر ”ہوم اسکرین میں شامل کریں“۔", "iPhone: kwenye Safari, gusa Shiriki, kisha “Ongeza kwenye Skrini ya Mwanzo”.", "iPhone: у Safari торкніться «Поділитися», потім «На початковий екран»."],
   installAndroid: ["Android: open the browser menu (⋮), then “Install app” or “Add to Home screen”.", "Android: abre el menú del navegador (⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio».", "Android：打开浏览器菜单 (⋮)，选择“安装应用”或“添加到主屏幕”。", "Android: ब्राउज़र मेन्यू (⋮) खोलें, फिर “ऐप इंस्टॉल करें” या “होम स्क्रीन में जोड़ें” चुनें।", "Android: افتح قائمة المتصفح (⋮) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "Android : ouvrez le menu du navigateur (⋮), puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».", "Android: abra o menu do navegador (⋮) e escolha “Instalar app” ou “Adicionar à tela inicial”.", "Android: откройте меню браузера (⋮), затем «Установить приложение» или «Добавить на главный экран».", "Android: ব্রাউজারের মেনু (⋮) খুলুন, তারপর “অ্যাপ ইনস্টল করুন” বা “হোম স্ক্রিনে যোগ করুন”।", "Android: براؤزر کا مینو (⋮) کھولیں، پھر ”ایپ انسٹال کریں“ یا ”ہوم اسکرین میں شامل کریں“۔", "Android: fungua menyu ya kivinjari (⋮), kisha “Sakinisha programu” au “Ongeza kwenye Skrini ya kwanza”.", "Android: відкрийте меню браузера (⋮), потім «Встановити застосунок» або «Додати на головний екран»."],
+  apk: ["Download the Android app (APK)", "Descargar la app para Android (APK)", "下载安卓应用（APK）", "Android ऐप डाउनलोड करें (APK)", "تنزيل تطبيق أندرويد (APK)", "Télécharger l'application Android (APK)", "Baixar o app para Android (APK)", "Скачать приложение для Android (APK)", "Android অ্যাপ ডাউনলোড করুন (APK)", "اینڈرائیڈ ایپ ڈاؤن لوڈ کریں (APK)", "Pakua programu ya Android (APK)", "Завантажити застосунок для Android (APK)"],
+  apkHow: ["Works without Google Play. Open the downloaded file, and if your phone asks, allow your browser to install apps.", "Funciona sin Google Play. Abre el archivo descargado y, si el teléfono lo pide, permite que tu navegador instale apps.", "无需 Google Play。打开下载的文件；如果手机询问，请允许浏览器安装应用。", "Google Play के बिना चलता है। डाउनलोड की गई फ़ाइल खोलें, और फ़ोन पूछे तो ब्राउज़र को ऐप इंस्टॉल करने की अनुमति दें।", "يعمل دون Google Play. افتح الملف الذي نزّلته، وإذا طلب الهاتف ذلك فاسمح للمتصفح بتثبيت التطبيقات.", "Fonctionne sans Google Play. Ouvrez le fichier téléchargé et, si le téléphone le demande, autorisez votre navigateur à installer des applications.", "Funciona sem o Google Play. Abra o arquivo baixado e, se o celular pedir, permita que o navegador instale apps.", "Работает без Google Play. Откройте скачанный файл и, если телефон спросит, разрешите браузеру устанавливать приложения.", "Google Play ছাড়াই চলে। ডাউনলোড করা ফাইলটি খুলুন, আর ফোন জিজ্ঞেস করলে ব্রাউজারকে অ্যাপ ইনস্টল করার অনুমতি দিন।", "Google Play کے بغیر چلتی ہے۔ ڈاؤن لوڈ کی گئی فائل کھولیں، اور اگر فون پوچھے تو براؤزر کو ایپس انسٹال کرنے کی اجازت دیں۔", "Inafanya kazi bila Google Play. Fungua faili ulilopakua, na simu ikiuliza, ruhusu kivinjari chako kusakinisha programu.", "Працює без Google Play. Відкрийте завантажений файл і, якщо телефон попросить, дозвольте браузеру встановлювати застосунки."],
   textSize:  ["Text size", "Tamaño del texto", "文字大小", "अक्षरों का आकार", "حجم النص", "Taille du texte", "Tamanho do texto", "Размер текста", "লেখার আকার", "متن کا سائز", "Ukubwa wa maandishi", "Розмір тексту"],
   speed:     ["Speech speed", "Velocidad de la voz", "语速", "बोलने की गति", "سرعة الصوت", "Vitesse de la voix", "Velocidade da voz", "Скорость речи", "কথার গতি", "بولنے کی رفتار", "Kasi ya sauti", "Швидкість мовлення"],
   autoSpeak: ["Speak when tapped", "Hablar al tocar", "点击时朗读", "दबाने पर बोलें", "النطق عند الضغط", "Parler au toucher", "Falar ao tocar", "Озвучивать при нажатии", "চাপ দিলে বলুন", "دبانے پر بولیں", "Sema unapogusa", "Озвучувати при натисканні"],
@@ -1824,6 +1832,7 @@ function bodySide(part) { return part === "back" || part === "neck" ? "back" : "
     const web = /^https?:$/.test(location.protocol);
     $("install-bar").hidden = !web || installed() || state.noInstall || !(installEvt || isIos);
     $("about-install").hidden = !web || installed();
+    $("about-apk").hidden = isIos;   // the Android download means nothing on an iPhone
   }
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; showInstall(); });
   window.addEventListener("appinstalled", () => { installEvt = null; state.noInstall = true; save(); showInstall(); });

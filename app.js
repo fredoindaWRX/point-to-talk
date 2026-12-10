@@ -704,6 +704,7 @@
     const web = /^https?:$/.test(location.protocol);
     $("install-bar").hidden = !web || installed() || state.noInstall || !(installEvt || isIos);
     $("about-install").hidden = !web || installed();
+    $("about-apk").hidden = isIos;   // the Android download means nothing on an iPhone
   }
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; showInstall(); });
   window.addEventListener("appinstalled", () => { installEvt = null; state.noInstall = true; save(); showInstall(); });
